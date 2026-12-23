@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>町 Machi: Japanese scenes</title>
+<meta name="claude:search" content="A small blocky 3D Japanese seaside street for practising everyday Japanese. Walk around, then watch or act out scenes such as mailing a parcel at the post office or booking a restaurant by phone. A language learning game with spoken dialogue, furigana and pauses for your own lines.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fffdf8;--ink:#17323d;--dim:#54707a;--sea:#0f7f8c;--red:#d63a2f;--line:#d6e2e2;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#a9dcea}
+body{color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;outline:0;touch-action:none}
+button{font:inherit;font-weight:700;color:inherit;min-height:44px;border:0;border-radius:14px;background:#e6f0ef;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button.go{background:var(--red);color:#fff}
+[hidden]{display:none!important}
+rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A small seaside street in 3D. Tap the ground to walk."></canvas>
+
+<style>
+#top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{background:var(--red);color:#fff;border-radius:14px;padding:5px 14px;font-weight:900;font-size:22px;line-height:34px}
+#top div{display:flex;gap:6px}#top button{background:var(--paper);padding:8px 13px}
+#top button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<div id="top"><span id="brand">町</span><div>
+<button id="bF" aria-pressed="true" title="Furigana">ふりがな</button><button id="bE" aria-pressed="true" title="English">EN</button><button id="bM">Scenes</button></div></div>
+
+<style>
+.panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe));width:min(620px,calc(100% - 20px));background:var(--paper);border-radius:22px;padding:14px 16px;box-shadow:0 8px 28px #17323d33}
+#hint p{margin:0 0 10px}#hint{text-align:center}
+#who{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--sea)}
+.you #who{color:var(--red)}
+#ja{font-size:22px;line-height:1.85;font-weight:700;margin:0;min-height:41px;text-wrap:pretty}
+#en{color:var(--dim);margin:2px 0 0}
+.you #en.cue{color:var(--ink);font-size:19px;font-weight:700}
+#bar{height:6px;border-radius:3px;background:var(--line);margin:10px 0 0;overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left}
+#ctl{display:flex;gap:8px;margin-top:12px}#ctl button{flex:1;padding:8px 6px}
+#opts{display:grid;gap:8px;margin-top:10px}#opts button{text-align:left}
+</style>
+<section class="panel" id="hint"><p id="hintT">Tap the ground to walk. Drag to look around.</p><button class="go" id="hintB" hidden></button></section>
+<section class="panel" id="talk" hidden aria-live="polite">
+<div id="who"><span id="whoN"></span><span id="cnt"></span></div>
+<p id="ja" lang="ja"></p><p id="en"></p><div id="opts"></div><div id="bar"><i></i></div>
+<div id="ctl"><button id="tX">Leave</button><button id="tR">Again</button><button id="tP">Pause</button><button id="tN" class="go">Next</button></div>
+</section>
+
+<style>
+#sheet{position:fixed;inset:0;background:#17323d99;display:grid;place-items:end center;padding:calc(60px + env(safe-area-inset-top,0px)) 10px calc(12px + var(--safe))}
+#card{background:var(--paper);border-radius:22px;width:min(620px,100%);max-height:100%;overflow-y:auto;padding:18px;-webkit-overflow-scrolling:touch}
+#card h2{margin:0 0 4px;font-size:22px;line-height:1.7;font-weight:900}#card p{margin:0 0 12px}
+#card .sc{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;line-height:1.7}#card .sc small{display:block;font-size:14px;font-weight:500;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.row button{flex:1 1 120px}.row button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lab{font-size:14px;font-weight:700;color:var(--sea);margin:0 0 6px!important}
+.tip{font-size:14px;color:var(--dim)}
+.ln{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:start}
+.ln b{display:block;font-size:18px;line-height:1.85}.ln.me b{color:var(--red)}.ln.me rt{color:inherit}.ln span{display:block;font-size:14px;color:var(--dim)}.ln .n{color:var(--ink)}.ln button{padding:0}
+</style>
+<div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script src="lib/babylon-core.js"></script>
+<script src="scenes.js"></script>
+<script src="voices.js"></script>
+<script>
+(function(){"use strict";
+const $=i=>document.getElementById(i), V3=(x,y,z)=>new B.Vector3(x,y,z), KEY="machi_v1";   /* never shared with the Ito apps */
+let S={furi:true,en:true,gap:1,done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ruby=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>"), plain=s=>s.replace(/\{([^|}]+)\|[^}]+\}/g,"$1"), kana=s=>s.replace(/\{[^|}]+\|([^}]+)\}/g,"$1");
+
+/* ============ ENGINE + SMALL BUILDING KIT ============ */
+const cv=$("c"), engine=new B.Engine(cv,true,{stencil:false,audioEngine:false});
+engine.setHardwareScalingLevel(1/Math.min(2,window.devicePixelRatio||1));
+const scene=new B.Scene(engine); scene.clearColor=B.Color4.FromHexString("#a9dceaff"); scene.skipPointerMovePicking=true;
+const hemi=new B.HemisphericLight("h",V3(.2,1,-.3),scene); hemi.intensity=.67; hemi.groundColor=B.Color3.FromHexString("#b9a894");
+const sun=new B.DirectionalLight("s",V3(.55,-1,.62),scene); sun.position=V3(-14,24,-16); sun.intensity=.5; sun.diffuse=B.Color3.FromHexString("#fff0d2");
+const shadow=new B.ShadowGenerator(1024,sun); shadow.usePercentageCloserFiltering=true; shadow.bias=.004; shadow.normalBias=.02; shadow.setDarkness(.35);
+const mats={}, mat=h=>mats[h]||(mats[h]=(()=>{const m=new B.StandardMaterial(h,scene);m.diffuseColor=B.Color3.FromHexString(h);m.specularColor=B.Color3.Black();return m})());
+const statics=[];
+function fin(m,h,x,y,z,o={}){m.position.set(x,y,z);m.material=mat(h);if(o.ry)m.rotation.y=o.ry;if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;if(o.p)m.parent=o.p;else if(!o.live)statics.push({m,cast:o.cast!==false});return m}
+/* y = the height of the BOTTOM for static pieces */
+const box=(h,w,ht,d,x,y,z,o)=>fin(B.CreateBox("b",{width:w,height:ht,depth:d},scene),h,x,y+ht/2,z,o);
+const cyl=(h,r,ht,x,y,z,o={})=>fin(B.CreateCylinder("y",{diameterBottom:r*2,diameterTop:(o.top??r)*2,height:ht,tessellation:o.t||16},scene),h,x,y+ht/2,z,o);
+/* soft block: a sphere pushed out toward a cube. This is what makes everyone look cute rather than like crates. */
+function soft(h,w,ht,d,x,y,z,o={}){const m=B.CreateSphere("q",{diameter:2,segments:o.s||8},scene),p=m.getVerticesData("position"),n=o.n||4.5;
+  for(let i=0;i<p.length;i+=3){const a=Math.abs(p[i]),b=Math.abs(p[i+1]),c=Math.abs(p[i+2]),k=1/Math.pow(a**n+b**n+c**n,1/n);p[i]*=k*w/2;p[i+1]*=k*ht/2;p[i+2]*=k*d/2}
+  m.setVerticesData("position",p);const nn=[];B.VertexData.ComputeNormals(p,m.getIndices(),nn);m.setVerticesData("normal",nn);return fin(m,h,x,y,z,o)}
+const signs=[];
+function sign(text,w,ht,x,y,z,bg,fg,o={}){const k=o.k||128,t=new B.DynamicTexture("t",{width:Math.round(w*k),height:Math.round(ht*k)},scene,true);t.anisotropicFilteringLevel=8;
+  const m=new B.StandardMaterial("sg",scene);m.diffuseTexture=t;m.specularColor=B.Color3.Black();m.emissiveColor=new B.Color3(.28,.28,.28);
+  const draw=()=>{const c=t.getContext(),W=t.getSize().width,H=t.getSize().height;c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";
+    const L=o.v?[...text]:text.split("\n"),lh=H/(L.length+.25);let fs=lh*(o.v?.86:.72);c.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
+    const mw=Math.max(...L.map(l=>c.measureText(l).width));if(mw>W*.88){fs*=W*.88/mw;c.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`}
+    L.forEach((l,i)=>c.fillText(l,W/2,H/2+(i-(L.length-1)/2)*lh));t.update()};
+  draw();signs.push(draw);const p=B.CreatePlane("p",{width:w,height:ht},scene);p.material=m;p.position.set(x,y,z);if(o.ry)p.rotation.y=o.ry;return p}
+if(document.fonts&&document.fonts.load)document.fonts.load('900 40px "Zen Maru Gothic"','郵便局番号札電話').then(()=>signs.forEach(f=>f())).catch(()=>{});
+
+/* ============ THE STREET ============  x = east, z = north, camera looks north.
+   solid(x0,z0,x1,z1) marks floor nobody can walk on. */
+const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
+(function town(){
+  box("#8fcf7e",90,.4,60,0,-.5,30,{cast:false});                       // grass
+  box("#efe4d2",90,.42,2.6,0,-.42,-1.3,{cast:false});                  // pavement, shop side
+  box("#6f7f88",90,.3,4,0,-.36,-4.6,{cast:false});                     // road
+  box("#efe4d2",90,.42,1.6,0,-.42,-7.4,{cast:false});                  // pavement, sea side
+  box("#d9d3c6",90,.75,.45,0,0,-8.4); box("#2ea3b7",90,.2,30,0,-1.5,-23.6,{cast:false});
+  for(let x=-42;x<44;x+=3)box("#f7f3e8",1.4,.02,.12,x,-.06,-4.6,{cast:false});
+  for(let i=0;i<6;i++)box("#fffdf5",2.4,.02,.42,5.4,-.06,-6.2+i*.65,{cast:false});
+  [[-30,26,10],[-14,34,14],[6,38,17],[24,30,12],[38,36,15]].forEach(([x,z,r],i)=>soft(i%2?"#79bd7c":"#68b07a",r*2.2,r*1.1,r*1.5,x,0,z,{n:2.2,cast:false}));
+  /* post office: open on the street side like a doll's house */
+  box("#e9ddc6",11,.06,8.2,-1,0,4,{cast:false}); box("#fff4df",11,3.3,.25,-1,0,8.1); box("#fff4df",.25,3.3,8.2,-6.5,0,4); box("#fff4df",.25,3.3,8.2,4.5,0,4);
+  box("#d63a2f",11.3,.35,.5,-1,3.3,8.1); sign("〒 みなと町郵便局",6,1,-1,4.2,7.8,"#d63a2f","#ffffff"); box("#d63a2f",6.3,1.15,.2,-1,3.62,8.0);
+  solid(-6.8,7.8,4.8,8.6);solid(-6.8,0,-6.3,8.2);solid(4.3,0,4.8,8.2);
+  box("#c98f58",7.4,1,.9,-2.6,0,5.2); box("#fffaf0",7.6,.1,1.1,-2.6,1,5.2); solid(-6.5,4.6,1.2,5.8);
+  [["1","郵便",-4.4],["2","郵便",-2.6],["3","貯金",-.8]].forEach(([n,t,x])=>{sign(n+" "+t,1.3,.5,x,2.9,7.93,n==="3"?"#2d8a57":"#d63a2f","#fff");});
+  box("#dfe7e8",.7,.12,.5,-2.85,1.1,5.25); box("#33505c",.08,.42,.36,-5.15,1.1,5.3); box("#33505c",.28,.2,.24,-5.75,1.1,5);          // scale, screen, card reader
+  soft("#d9a066",.8,.6,.6,-1.2,.42,7.3);soft("#e2b27c",.6,.5,.5,-.5,.35,7.35);soft("#d9a066",.55,.45,.5,-1.1,.95,7.3);
+  box("#f3f6f6",.55,1.25,.45,3.6,0,1.3); box("#0f7f8c",.4,.3,.05,3.6,.8,1.06); sign("番号札",.9,.36,3.6,1.6,1.05,"#0f7f8c","#fff"); solid(3.2,1,4.1,1.6);
+  box("#f3f6f6",.9,1.3,.6,3.6,0,5.2); box("#33505c",.5,.05,.3,3.6,1.3,5.05); sign("送り状\n印刷",.9,.6,3.6,1.85,5.1,"#17323d","#fff"); solid(3,4.8,4.3,5.6);
+  [-.9,1.1].forEach(x=>{box("#5bb0a6",1.8,.18,.6,x,.4,2.3);box("#5bb0a6",1.8,.5,.12,x,.58,2.6);box("#8d9aa0",1.5,.4,.3,x,0,2.3);solid(x-1,1.9,x+1,2.7)});
+  cyl("#f0ece2",.24,.42,4,0,7.2);soft("#4fa35f",.9,1,.9,4,.95,7.2,{n:2.6});
+  /* street mailbox */
+  box("#d63a2f",.62,1.15,.55,-7.3,.12,-.8);box("#33505c",.5,.12,.4,-7.3,0,-.8);box("#5a1a15",.4,.06,.04,-7.3,.98,-1.09);sign("〒",.3,.3,-7.3,.68,-1.09,"#d63a2f","#fff");solid(-7.8,-1.2,-6.8,-.4);
+  /* flat */
+  box("#d8c99a",5.6,.06,6,9.2,0,3,{cast:false});for(let i=0;i<3;i++)box("#8aa36a",5.6,.015,.06,9.2,.06,1.5+i*1.6,{cast:false});
+  box("#f6e7e0",5.8,3,.25,9.2,0,6.1);box("#f6e7e0",.25,3,6.2,6.35,0,3);box("#f6e7e0",.25,3,6.2,12.05,0,3);box("#4a7fa5",6.3,.35,.5,9.2,3,6.1);
+  solid(6,5.8,12.4,6.5);solid(6,0,6.6,6);solid(11.8,0,12.4,6);
+  box("#ffffff",1.9,1.3,.08,8.3,1.1,5.96);box("#9ed8ea",1.75,1.15,.09,8.3,1.17,5.94);box("#ffffff",.07,1.2,.1,8.3,1.15,5.92);
+  box("#f2b84b",.4,1.5,.1,7.15,1.02,5.93);box("#f2b84b",.4,1.5,.1,9.45,1.02,5.93);
+  soft("#e96f5b",2,.34,2,9.4,.3,3.1);box("#b67a48",1.15,.1,1.15,9.4,.48,3.1);cyl("#fff",.12,.15,9.7,.58,3.3);soft("#f29a38",.18,.16,.18,9.15,.66,3);soft("#f29a38",.18,.16,.18,9.32,.66,3.15);solid(8.3,2,10.5,4.2);
+  box("#b67a48",1.3,1.5,.45,11.1,0,5.6);["#d63a2f","#0f7f8c","#f2b84b","#7a5ea8","#4fa35f"].forEach((c,i)=>box(c,.13,.42,.25,10.65+i*.17,1.5,5.55));solid(10.3,5.2,12,6);
+  cyl("#d8744a",.2,.36,7,0,5.4);soft("#4fa35f",.7,.9,.7,7,.75,5.4,{n:2.4});solid(6.6,5,7.4,6);
+  /* izakaya, hotel, small shop: outsides only for now */
+  const house=(x,w,h,d,c,roof)=>{box(c,w,h,d,x,0,d/2+.2);box(roof,w+.6,.35,d+.7,x,h,d/2+.2);solid(x-w/2-.2,0,x+w/2+.2,d+.4)};
+  house(-10.6,5.6,3.2,6,"#7a4b32","#33404a");sign("居酒屋 ゆうなぎ",4,.75,-10.6,2.72,.14,"#f7ead0","#7a2a1c");box("#f1c67c",1.7,1.9,.08,-10.6,0,.17);
+  ["ゆ","う","な","ぎ"].forEach((t,i)=>sign(t,.5,.7,-11.4+i*.53,1.95,.02,"#27477a","#fff"));[-12.7,-8.5].forEach(x=>{soft("#e2452f",.5,.7,.5,x,1.75,-.12,{n:2.4});box("#33404a",.2,.08,.2,x,2.08,-.12)});
+  house(17,7,8.5,6,"#f3efe6","#0f7f8c");sign("ホテル みなと",4.6,.85,17,7.4,.16,"#0f7f8c","#fff");for(let r=0;r<3;r++)for(let i=0;i<4;i++)box("#8fcfe0",.95,.9,.06,14.7+i*1.53,2.7+r*1.45,.18);box("#5a8f9c",1.8,2,.06,17,0,.18);
+  house(-17.6,6,3.4,6,"#f7d9a0","#d8744a");sign("パン",1.8,.8,-17.6,2.8,.14,"#d8744a","#fff");box("#8fcfe0",3.6,1.3,.06,-17.6,.8,.18);
+  house(25,6,3.6,6,"#cfe3d3","#4a7fa5");box("#8fcfe0",3.6,1.4,.06,25,.8,.18);
+  /* vending machines, poles, trees, bench */
+  [["#e2452f",5.05],["#3b78b8",5.75]].forEach(([c,x])=>{box(c,.62,1.7,.6,x,0,.55);box("#eaf6f8",.48,.75,.03,x,.78,.24);for(let i=0;i<6;i++)cyl(["#f2b84b","#4fa35f","#d63a2f"][i%3],.05,.17,x-.15+(i%3)*.15,.86+(i>2?.34:0),.22,{t:8})});solid(4.7,0,6.1,.9);
+  [-14,13,28].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
+  [-12.5,-7,10.5,20].forEach((x,i)=>{cyl("#8b6647",.13,1.3,x,0,-7.5,{t:8});soft(i%2?"#f3a9bd":"#5cab63",1.5,1.4,1.5,x,1.85,-7.5,{n:2.7});solid(x-.3,-7.8,x+.3,-7.2)});
+  box("#c98f58",1.8,.1,.5,-3.5,.42,-7.6);box("#c98f58",1.8,.35,.08,-3.5,.62,-7.86);box("#33505c",.1,.42,.4,-4.2,0,-7.6);box("#33505c",.1,.42,.4,-2.8,0,-7.6);solid(-4.5,-7.95,-2.5,-7.3);
+  /* a little boat */
+  soft("#fffdf5",2.6,.7,1.1,-9,-1,-14,{n:3});box("#d63a2f",.9,.6,.7,-9.2,-.75,-14);
+  /* merge everything that never moves, one mesh per colour: keeps phones happy */
+  const g={};statics.forEach(({m,cast})=>{const k=m.material.name+cast;(g[k]=g[k]||[]).push(m)});
+  Object.entries(g).forEach(([k,a])=>{const cast=statics.find(s=>s.m===a[0]).cast,mm=a.length>1?B.Mesh.MergeMeshes(a,true,true):a[0];mm.receiveShadows=true;if(cast)shadow.addShadowCaster(mm);mm.freezeWorldMatrix();mm.doNotSyncBoundingInfo=true;mm.isPickable=false});
+})();
+
+const SPOTS={postDoor:[0,-1.2],ticket:[3.6,.35,0,1],waiting:[2.7,2.9,-1,1],counter:[-4.4,3.9,0,1],printer:[3.5,4.1,0,1],clerk:[-4.4,6.5,0,-1],home:[9.2,-1],phone:[8,1.4,.2,-1],
+  scale:[-2.85,5.2,0,1]};
+
+/* ============ PEOPLE ============ */
+const people=[];
+function person(o){
+  const r=new B.TransformNode("n",scene), L={p:r}, by=.92;
+  const legL=soft(o.legs,.24,.5,.26,-.15,.25,0,L),legR=soft(o.legs,.24,.5,.26,.15,.25,0,L);
+  const up=new B.TransformNode("u",scene);up.parent=r;up.position.y=.45;const U={p:up};
+  soft(o.top,.66,.72,.42,0,.33,0,U);if(o.bag)soft(o.bag,.42,.46,.2,0,.36,.29,U);if(o.apron)soft(o.apron,.48,.5,.06,0,.27,-.2,U);if(o.tie)soft(o.tie,.09,.3,.05,0,.45,-.22,U);
+  const arm=x=>{const a=new B.TransformNode("a",scene);a.parent=up;a.position.set(x,.57,0);soft(o.top,.2,.46,.22,0,-.17,0,{p:a});soft(o.skin,.18,.17,.18,0,-.43,0,{p:a});return a};
+  const aL=arm(-.42),aR=arm(.42), hd=new B.TransformNode("hd",scene);hd.parent=up;hd.position.y=.7;const H={p:hd};
+  soft(o.skin,.92,.82,.8,0,.38,0,H);soft(o.hair,1,.5,.88,0,.68,.03,H);soft(o.hair,.98,.76,.42,0,.44,.26,H);
+  if(o.long){soft(o.hair,.2,.72,.46,-.46,.28,.08,H);soft(o.hair,.2,.72,.46,.46,.28,.08,H)}
+  soft(o.hair,.5,.18,.12,-.17,.63,-.38,{p:hd,rz:.12});soft(o.hair,.4,.16,.12,.24,.65,-.37,{p:hd,rz:-.15});
+  if(o.cap){soft(o.cap,1.04,.3,.94,0,.84,0,H);soft(o.cap,.6,.08,.3,0,.74,-.5,H)}
+  const eye=x=>{const e=soft("#2b2430",.1,.15,.05,x,.38,-.4,{p:hd,n:2.4});return e},e1=eye(-.2),e2=eye(.2);
+  soft("#f2a09a",.13,.07,.03,-.32,.24,-.385,{p:hd,n:2.4});soft("#f2a09a",.13,.07,.03,.32,.24,-.385,{p:hd,n:2.4});
+  const mouth=soft("#a8433f",.15,.05,.04,0,.2,-.4,{p:hd,n:2.4});
+  r.getChildMeshes().forEach(m=>{shadow.addShadowCaster(m,false);m.isPickable=false});
+  const me={r,up,hd,aL,aR,legL,legR,mouth,eyes:[e1,e2],path:[],ry:0,t:Math.random()*9,act:null,at:0,talk:false,hold:false,sit:!!o.sit,speed:2.7,
+    put(x,z,dx,dz){r.position.set(x,0,z);me.path=[];if(dx||dz)me.look(dx,dz,true)},
+    look(dx,dz,now){me.ry=Math.atan2(-dx,-dz);if(now)r.rotation.y=me.ry},
+    do(a){me.act=a;me.at=0}};
+  if(o.sit){r.position.y=.12}
+  people.push(me);return me}
+const you=person({skin:"#d99a6c",hair:"#3a2420",top:"#f2b84b",legs:"#2f5570",bag:"#0f7f8c",long:1});
+const clerk=person({skin:"#f3cda5",hair:"#26222b",top:"#33547d",legs:"#26384c",tie:"#d63a2f"});clerk.put(-4.4,6.5,0,-1);
+const gran=person({skin:"#f3cda5",hair:"#cfcfd4",top:"#8f6fb0",legs:"#6d5b52",sit:1});gran.put(1,2.35,0,-1);gran.r.position.y=.14;
+const walker=person({skin:"#efc39a",hair:"#5a3825",top:"#5cab63",legs:"#40464e",cap:"#fff4df"});walker.put(-13,-7.1,1,0);walker.speed=1.2;walker.stroll=1;
+you.put(1.2,-1.4,0,-1);
+/* the parcel */
+const parcel=new B.TransformNode("pc",scene);soft("#d9a066",.52,.36,.4,0,0,0,{p:parcel,n:8});soft("#f7ead0",.1,.37,.41,0,0,0,{p:parcel,n:8});const plab=soft("#ffffff",.2,.02,.16,.14,.185,-.05,{p:parcel,n:8});parcel.getChildMeshes().forEach(m=>{shadow.addShadowCaster(m,false);m.isPickable=false});parcel.setEnabled(false);
+const phone=new B.TransformNode("ph",scene);soft("#17323d",.07,.26,.14,0,0,0,{p:phone,n:7});phone.parent=you.hd;phone.position.set(.5,.26,-.12);phone.rotation.z=.12;phone.setEnabled(false);
+function putParcel(at){parcel.setEnabled(at!=="gone");you.hold=at==="you";plab.setEnabled(printed);
+  if(at==="you"){parcel.parent=you.up;parcel.position.set(0,.2,-.42)}else{parcel.parent=null;if(at==="counter")parcel.position.set(-3.8,1.29,5.1);if(at==="scale")parcel.position.set(-2.85,1.41,5.25)}}
+let printed=false;
+
+/* ============ WALKING: a small grid + A* ============ */
+const X0=-22,X1=24,Z0=-8,Z1=8.5,C=.4,NX=Math.ceil((X1-X0)/C),NZ=Math.ceil((Z1-Z0)/C),R=.28;
+const free=new Uint8Array(NX*NZ);for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;free[j*NX+i]=!solids.some(s=>x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)&&!(z>0&&!(x>-6.5&&x<4.5)&&!(x>6.4&&x<12))?1:0}
+const cell=(x,z)=>{let i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);i=Math.max(0,Math.min(NX-1,i));j=Math.max(0,Math.min(NZ-1,j));if(free[j*NX+i])return j*NX+i;let b=-1,bd=1e9;for(let k=0;k<free.length;k++)if(free[k]){const d=(k%NX-i)**2+(Math.floor(k/NX)-j)**2;if(d<bd){bd=d;b=k}}return b};
+const ctr=k=>[X0+(k%NX+.5)*C,Z0+(Math.floor(k/NX)+.5)*C];
+const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(C/3));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n,k=Math.floor((z-Z0)/C)*NX+Math.floor((x-X0)/C);if(!free[k])return false}return true};
+function route(ax,az,bx,bz){const s=cell(ax,az),e=cell(bx,bz),g=new Map([[s,0]]),from=new Map(),open=[s],h=k=>Math.hypot(k%NX-e%NX,Math.floor(k/NX)-Math.floor(e/NX)),f=new Map([[s,h(s)]]);
+  while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(f.get(open[i])<f.get(open[bi]))bi=i;const k=open.splice(bi,1)[0];if(k===e)break;const i=k%NX,j=Math.floor(k/NX);
+    for(let di=-1;di<2;di++)for(let dj=-1;dj<2;dj++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=NX||b>=NZ)continue;const q=b*NX+a;if(!free[q]||!free[j*NX+a]||!free[b*NX+i])continue;const c=g.get(k)+Math.hypot(di,dj);if(c<(g.get(q)??1e9)){g.set(q,c);from.set(q,k);f.set(q,c+h(q));if(!open.includes(q))open.push(q)}}}
+  if(s!==e&&!from.has(e))return[];let p=[],k=e;while(k!==s){p.unshift(ctr(k));k=from.get(k)}
+  const out=[];let cur=[ax,az],i=0;while(i<p.length){let j=p.length-1;while(j>i&&!clear(cur,p[j]))j--;out.push(p[j]);cur=p[j];i=j+1}return out}
+
+/* ============ SOUND ============  Web Audio under an "ambient" session, so her music keeps playing (same finding as 語彙の糸) */
+let ac=null,stale=false,cur=null;const bufs={};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)stale=true;else if(run&&!run.paused)$("tP").click()});
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
+  if(ac&&stale){try{ac.close()}catch(e){}ac=null}stale=false;if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{});return ac}
+async function clip(k){if(bufs[k])return bufs[k];const s=window.VOICES&&VOICES[k];if(!s)return null;const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return bufs[k]=await audio().decodeAudioData(u.buffer)}
+function chain(via){const a=ac,g=a.createGain();if(via==="room"||!via){g.connect(a.destination);return g}
+  const h=a.createBiquadFilter(),l=a.createBiquadFilter();h.type="highpass";l.type="lowpass";h.frequency.value=via==="phone"?380:260;l.frequency.value=via==="phone"?3100:4200;h.Q.value=.9;g.connect(h);h.connect(l);l.connect(a.destination);
+  if(via==="phone")g.gain.value=1.5;else{const d=a.createDelay(.5),f=a.createGain();d.delayTime.value=.11;f.gain.value=.28;l.connect(d);d.connect(f);f.connect(d);f.connect(a.destination)}return g}
+function stopVoice(){if(cur){const c=cur;cur=null;try{c.src.stop()}catch(e){}c.done()}}
+async function speak(line,sc,who){stopVoice();const c=sc.cast[line.who],t=plain(line.ja);let b=null;try{b=await clip(c.voice+"|"+t)}catch(e){}
+  if(run&&run.dead&&who!==false)return;const p=who||null;if(p)p.talk=true;
+  if(!b)await new Promise(r=>setTimeout(r,900+t.length*130));
+  else await new Promise(r=>{const s=audio().createBufferSource();s.buffer=b;s.connect(chain(c.via));cur={src:s,done:r};s.onended=()=>{if(cur&&cur.src===s)cur=null;r()};s.start();setTimeout(r,b.duration*1000+1500)});
+  if(p)p.talk=false}
+function tone(f,t0,d,v=.12,type="sine"){const a=ac,o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+Math.max(.02,d-.05));g.gain.exponentialRampToValueAtTime(.0008,t+d+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.2)}
+function sfx(n){audio();if(n==="chime"){[659,523,784].forEach((f,i)=>tone(f,i*.28,.3,.13));return 1100}if(n==="beep"){tone(1980,0,.09,.1);tone(2640,.13,.16,.1);return 500}
+  if(n==="ticket"){tone(880,0,.08,.1);for(let i=0;i<5;i++)tone(180+i*9,.2+i*.05,.03,.05,"square");return 700}if(n==="print"){for(let i=0;i<14;i++)tone(150+(i%3)*30,i*.1,.05,.045,"square");return 1700}
+  if(n==="ring"){[0,1.9].forEach(t=>tone(400,t,.95,.09));[0,1.9].forEach(t=>tone(416,t,.95,.09));return 3300}if(n==="pickup"){tone(300,0,.04,.1,"square");return 350}if(n==="hangup"){[0,.45,.9].forEach(t=>tone(400,t,.22,.08));return 1500}
+  if(n==="hold"){[523,659,784,1047,784,659,698,880,1047,880,784,659].forEach((f,i)=>tone(f,i*.24,.2,.06,"triangle"));return 3300}if(n==="thud"){tone(110,0,.06,.25);return 250}return 0}
+
+/* ============ PLAYING A SCENE ============  one runner; everything waits through hold(), so Pause / Next / Leave always work */
+let run=null,near=null;
+function hold(r,ms){return new Promise(ok=>{const tk=()=>{if(r.dead||r.skip){r.skip=false;r.tick=null;$("bar").firstChild.style.transform="scaleX(0)";ok();return}if(!r.paused){r.el+=Math.min(100,performance.now()-r.last)}r.last=performance.now();
+    if(r.showBar)$("bar").firstChild.style.transform=`scaleX(${isFinite(ms)?Math.max(0,1-r.el/ms):1})`;if(r.el>=ms){r.tick=null;ok()}else r.tick=setTimeout(tk,40)};r.el=0;r.last=performance.now();r.skip=false;tk()})}
+async function whilePaused(r){while(r.paused&&!r.dead)await new Promise(k=>setTimeout(k,80))}
+const GAPS=[["Short",.7],["Normal",1],["Long",1.6],["Wait for me",Infinity]];
+async function play(sc,mode){
+  audio();closeSheet();if(run)stop();printed=false;const r=run={sc,mode,flags:new Set(),dead:false,paused:false,n:0,log:[]};r.total=0;
+  const sp=SPOTS[sc.start];you.put(sp[0],sp[1],sp[2]||0,sp[3]||1);phone.setEnabled(sc.place==="home");you.call=sc.place==="home";
+  $("hint").hidden=true;$("bM").hidden=true;snap=true;$("tP").textContent="Pause";
+  await steps(sc.steps,r);if(r.dead)return;
+  S.done[sc.id]=(S.done[sc.id]||0)+1;save();stop();script(sc,r.log,mode)}
+function stop(){if(!run)return;run.dead=true;run=null;stopVoice();$("talk").hidden=true;$("hint").hidden=false;$("bM").hidden=false;people.forEach(p=>{p.talk=false;p.act=null});clerk.look(0,-1);you.path=[];you.call=false;phone.setEnabled(false);printed=false;putParcel("gone")}
+const npcOf=(sc,w)=>w==="you"?you:({clerk}[sc.cast[w].npc]||null);
+function show(o){const t=$("talk");t.hidden=false;t.classList.toggle("you",!!o.you);$("whoN").textContent=o.name||"";$("cnt").textContent=o.cnt||"";$("ja").innerHTML=o.ja||"";$("ja").hidden=!o.ja;$("en").textContent=o.en||"";$("en").className=o.cue?"cue":"";$("en").hidden=!(o.en&&(S.en||o.force));$("opts").innerHTML="";$("bar").hidden=!o.bar;$("tN").textContent=o.next||"Next";$("tN").hidden=!!o.pick;$("tR").disabled=!o.line;$("tR").style.opacity=o.line?1:.4;if(run){run.line=o.line||null;run.showBar=!!o.bar}}
+async function steps(list,r){const sc=r.sc;
+  for(const s of list){if(r.dead)return;await whilePaused(r);if(r.dead)return;
+    if(s.go){const p=npcOf(sc,s.go),q=SPOTS[s.to];p.path=route(p.r.position.x,p.r.position.z,q[0],q[1]);$("talk").hidden=!$("ja").hidden;let g=0;while(p.path.length&&!r.dead&&g++<400)await new Promise(k=>setTimeout(k,50));if(r.dead)return;p.r.position.x=q[0];p.r.position.z=q[1];if(q.length>2)p.look(q[2],q[3])}
+    else if(s.prop){putParcel(s.at)} else if(s.sfx){if(s.sfx==="print")printed=true;await hold(r,sfx(s.sfx))} else if(s.wait){await hold(r,s.wait)} else if(s.set)r.flags.add(s.set)
+    else if(s.if){if(r.flags.has(s.if))await steps(s.steps,r)}
+    else if(s.say){show({name:"",en:s.say,force:1,cue:1});await hold(r,1700)}
+    else if(s.choice){let k=0;if(r.mode==="act"){show({you:1,name:"Your choice",en:"What will you do?",force:1,cue:1,pick:1});k=await new Promise(ok=>{r.pick=ok;s.choice.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.en;b.onclick=()=>{audio();ok(i)};$("opts").append(b)})});r.pick=null}if(r.dead)return;await steps(s.choice[k].steps,r)}
+    else if(s.ja)await line(s,r)}}
+async function line(s,r){const sc=r.sc,me=s.who==="you",p=npcOf(sc,s.who),name=sc.cast[s.who].name;r.log.push(s);r.skip=false;
+  if(me&&r.mode==="act"){ /* your turn: English cue, time to say it, then the model answer */
+    show({you:1,name:"Your turn. Say it aloud",en:s.en,force:1,cue:1,bar:1,next:"Show it"});you.do("think");
+    await hold(r,(2600+kana(s.ja).length*210)*GAPS[S.gap][1]);if(r.dead)return;you.act=null}
+  show({you:me,name,ja:ruby(s.ja),en:s.en,line:s});if(s.act&&p)p.do(s.act);else if(p&&!me)p.do("lean");
+  r.again=false;do{r.again=false;await speak(s,sc,p);if(r.dead)return;await whilePaused(r)}while(r.again&&!r.dead);
+  if(!r.skip)await hold(r,me?(r.mode==="act"?1500:700):r.mode==="act"?650:900);r.skip=false;
+  while(r.again&&!r.dead){r.again=false;await speak(s,sc,p);if(!r.dead)await hold(r,700)}}
+$("tX").onclick=()=>{const k=run&&run.pick;stop();if(k)k(0)};
+$("tN").onclick=()=>{if(!run)return;audio();if(run.paused)$("tP").click();run.skip=true;stopVoice()};
+$("tR").onclick=()=>{if(!run||!run.line)return;audio();if(run.paused)$("tP").click();run.again=true;run.skip=true;stopVoice()};
+$("tP").onclick=()=>{if(!run)return;run.paused=!run.paused;$("tP").textContent=run.paused?"Resume":"Pause";if(run.paused){if(run.line&&cur)run.again=true;stopVoice()}else audio()};
+
+/* ============ SHEETS ============ */
+let lastFocus=null;
+function sheet(html){lastFocus=document.activeElement;$("card").innerHTML=html;$("sheet").hidden=false;$("card").scrollTop=0;$("card").focus({preventScroll:true})}
+function closeSheet(){$("sheet").hidden=true;stopVoice();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
+function menu(){sheet(`<h2>Scenes</h2><p>Watch one first, then act your part.</p>`+SCENES.map((s,i)=>`<button class="sc" data-i="${i}">${s.icon} ${ruby(s.t)}<small>${s.en}</small><small>${s.level}, ${s.mins}${S.done[s.id]?", played "+S.done[s.id]+"×":""}</small></button>`).join("")+`<div class="row"><button id="mc">Back to the street</button></div>`);
+  $("card").querySelectorAll(".sc").forEach(b=>b.onclick=()=>brief(SCENES[b.dataset.i]));$("mc").onclick=closeSheet}
+function brief(sc){sheet(`<h2>${ruby(sc.t)}</h2><p>${sc.intro}</p><p class="lab">Time to answer, when you act</p><div class="row" id="gp">${GAPS.map((g,i)=>`<button aria-pressed="${i===S.gap}">${g[0]}</button>`).join("")}</div><div class="row"><button id="bw">Watch</button><button id="ba" class="go">Act my part</button></div><p class="tip">${sc.tip}</p><button id="bb">Back</button>`);
+  [...$("gp").children].forEach((b,i)=>b.onclick=()=>{S.gap=i;save();[...$("gp").children].forEach((x,j)=>x.setAttribute("aria-pressed",i===j))});$("bw").onclick=()=>play(sc,"watch");$("ba").onclick=()=>play(sc,"act");$("bb").onclick=menu}
+function script(sc,log,mode){sheet(`<h2>${mode==="act"?"よくできました":"おつかれさま"}</h2><p>The full script. Tap ▶ to hear any line. Yours are in red.</p><div class="row"><button id="sa" class="go">${mode==="act"?"Act it again":"Now act my part"}</button><button id="sc2">Back to the street</button></div>`+log.map((s,i)=>`<div class="ln${s.who==="you"?" me":""}"><div><b lang="ja">${ruby(s.ja)}</b><span>${s.en}</span>${s.n?`<span class="n">${s.n}</span>`:""}</div><button data-i="${i}" aria-label="Play line">▶</button></div>`).join(""));
+  $("sa").onclick=()=>play(sc,"act");$("sc2").onclick=closeSheet;$("card").querySelectorAll(".ln button").forEach(b=>b.onclick=()=>{audio();speak(log[b.dataset.i],sc,false)})}
+$("bM").onclick=menu;
+const paint=()=>{document.body.classList.toggle("nofuri",!S.furi);$("bF").setAttribute("aria-pressed",S.furi);$("bE").setAttribute("aria-pressed",S.en);if(run&&run.line)$("en").hidden=!S.en};
+$("bF").onclick=()=>{S.furi=!S.furi;save();paint()};$("bE").onclick=()=>{S.en=!S.en;save();paint()};paint();
+$("hintB").onclick=()=>near&&brief(near);
+
+/* ============ CAMERA + INPUT ============ */
+const cam=new B.ArcRotateCamera("cam",-Math.PI/2,.95,17,V3(0,1,0),scene);cam.minZ=.5;cam.maxZ=110;cam.fov=.72;let yaw=0,snap=true;const keys={};
+let dn=null;cv.addEventListener("pointerdown",e=>{dn={x:e.clientX,y:e.clientY,yaw,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointermove",e=>{if(!dn)return;const d=e.clientX-dn.x;dn.m=Math.max(dn.m,Math.hypot(d,e.clientY-dn.y));if(dn.m>9)yaw=Math.max(-.75,Math.min(.75,dn.yaw-d*.005))});
+cv.addEventListener("pointerup",e=>{const d=dn;dn=null;if(!d||d.m>9||run)return;const q=cv.getBoundingClientRect(),k=engine.getHardwareScalingLevel(),ray=scene.createPickingRay((e.clientX-q.left)/1,(e.clientY-q.top)/1,B.Matrix.Identity(),cam),t=-ray.origin.y/ray.direction.y;if(t>0&&t<80){const x=ray.origin.x+ray.direction.x*t,z=ray.origin.z+ray.direction.z*t;you.path=route(you.r.position.x,you.r.position.z,x,z);mark.position.set(x,.09,z);markT=1}});
+cv.addEventListener("pointercancel",()=>dn=null);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet();if($("sheet").hidden)keys[e.key.toLowerCase()]=1});addEventListener("keyup",e=>delete keys[e.key.toLowerCase()]);addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
+const mark=B.CreateCylinder("mk",{diameter:.7,height:.03,tessellation:24},scene);mark.material=mat("#ffffff").clone("mk");mark.isPickable=false;mark.visibility=0;let markT=0;
+const pins=SCENES.map(s=>{const q=SPOTS[s.place==="post"?"postDoor":"home"],n=new B.TransformNode("pin",scene);soft("#d63a2f",.5,.5,.5,0,.35,0,{p:n,n:2.6});const c=cyl("#d63a2f",.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6});n.position.set(q[0],2.6,q[1]);n.getChildMeshes().forEach(m=>m.isPickable=false);return{n,s,q}});
+
+/* ============ EVERY FRAME ============ */
+const lerp=(a,b,k)=>a+(b-a)*k;let clock=0;
+function tick(dt){clock+=dt;const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),kz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  if(!run&&(kx||kz)&&$("sheet").hidden){const l=Math.hypot(kx,kz),x=you.r.position.x+kx/l*.6,z=you.r.position.z+kz/l*.6;you.path=clear([you.r.position.x,you.r.position.z],[x,z])?[[x,z]]:clear([you.r.position.x,you.r.position.z],[x,you.r.position.z])&&kx?[[x,you.r.position.z]]:kz&&clear([you.r.position.x,you.r.position.z],[you.r.position.x,z])?[[you.r.position.x,z]]:[]}
+  if(!walker.path.length&&walker.stroll){walker.stroll*=-1;walker.path=[[walker.stroll>0?18:-18,-7.05]]}
+  for(const p of people){p.t+=dt;p.at+=dt;let mv=false;const q=p.path[0];if(q&&!(run&&run.paused&&p===you)){const dx=q[0]-p.r.position.x,dz=q[1]-p.r.position.z,d=Math.hypot(dx,dz),s=p.speed*dt;if(d<=s){p.r.position.x=q[0];p.r.position.z=q[1];p.path.shift()}else{p.r.position.x+=dx/d*s;p.r.position.z+=dz/d*s}if(d>.01)p.look(dx,dz);mv=true}
+    let a=p.ry-p.r.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.r.rotation.y+=a*Math.min(1,dt*11);
+    const w=mv?Math.sin(p.t*11*(p.speed/2.7)):0;p.legL.position.z=w*.17;p.legR.position.z=-w*.17;p.legL.position.y=.25+Math.max(0,w)*.08;p.legR.position.y=.25+Math.max(0,-w)*.08;p.up.position.y=.45+(mv?Math.abs(w)*.04:Math.sin(p.t*2)*.008);
+    if(p.sit){p.legL.position.z=p.legR.position.z=-.22;p.legL.position.y=p.legR.position.y=.3}
+    let lx=w*.7,rx=-w*.7,bend=0,nod=p.talk?Math.sin(p.t*7)*.05:0,tilt=0,rz=0;
+    if(p.hold)lx=rx=1.15;if(p.call){rx=2.5;rz=.35}
+    const t=p.at;if(p.act==="bow"){bend=t<.35?t/.35:t<1.1?1:Math.max(0,1-(t-1.1)/.45);bend*=.55;if(t>1.6)p.act=null}else if(p.act==="nod"){nod+=Math.sin(Math.min(t,1)*Math.PI*4)*.16;if(t>1)p.act=null}else if(p.act==="point"){lx=1.45;if(t>3)p.act=null}else if(p.act==="think"){tilt=.14;if(!p.hold&&!p.call)rx=.5}else if(p.act==="lean"){bend=.08;if(t>1.5)p.act=null}
+    const k=Math.min(1,dt*12);p.aL.rotation.x=lerp(p.aL.rotation.x,lx,k);p.aR.rotation.x=lerp(p.aR.rotation.x,rx,k);p.aR.rotation.z=lerp(p.aR.rotation.z,rz,k);p.up.rotation.x=lerp(p.up.rotation.x,-bend,k);p.hd.rotation.x=lerp(p.hd.rotation.x,-nod,k);p.hd.rotation.z=lerp(p.hd.rotation.z,tilt,k);
+    p.mouth.scaling.y=p.talk?1+Math.abs(Math.sin(p.t*13))*2.4:1;const bl=(p.t%3.7)<.12?.12:1;p.eyes[0].scaling.y=p.eyes[1].scaling.y=bl}
+  pins.forEach((p,i)=>{p.n.setEnabled(!run);p.n.position.y=2.6+Math.sin(clock*2.4+i)*.12;p.n.rotation.y=clock*1.2});
+  markT=Math.max(0,markT-dt*1.4);mark.visibility=markT*.8;mark.scaling.x=mark.scaling.z=1.4-markT*.5;
+  if(!run){let n=null;pins.forEach(p=>{if(Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<1.7)n=p.s});if(n!==near||tick.f){near=n;tick.f=0;$("hintB").hidden=!n;if(n){$("hintB").textContent=n.en;$("hintT").textContent=n.place==="post"?"みなと町郵便局":"うち"}else $("hintT").textContent="Tap the ground to walk. Drag to look around."}}
+  /* camera: wide on the street, close in a scene; aim low so the caption panel never covers anyone */
+  const tall=innerHeight>innerWidth*1.1,yp=you.r.position;let tx=yp.x,tz=yp.z,ty=tall?1.5:1.3,rad=tall?23:18,be=1.03,al=yaw;
+  if(run){const c=run.sc.place==="post"&&Math.hypot(yp.x+4.4,yp.z-3.9)<.6;if(run.sc.place==="home"){rad=tall?9.5:8;be=1.12;ty=tall?.1:.3;al+=.12}else if(c){tx=-4.1;tz=5.1;rad=tall?10.5:8.5;be=1.02;ty=tall?-.1:.4;al+=.42}else{rad=tall?13:11;ty=.2;be=.95}}
+  const k=snap?1:Math.min(1,dt*3.2);snap=false;cam.target.x=lerp(cam.target.x,tx,k);cam.target.y=lerp(cam.target.y,ty,k);cam.target.z=lerp(cam.target.z,tz,k);cam.radius=lerp(cam.radius,rad,k);cam.beta=lerp(cam.beta,be,k);cam.alpha=lerp(cam.alpha,-Math.PI/2+al,k)}
+tick.f=1;scene.onBeforeRenderObservable.add(()=>tick(Math.min(.05,engine.getDeltaTime()/1000)));
+addEventListener("resize",()=>engine.resize());const frame=()=>scene.render();engine.runRenderLoop(frame);
+window.__machi={scene,engine,tick,you,route,get run(){return run},play,SPOTS,frame,stopLoop(){engine.stopRenderLoop()}};
+})();
+</script>
+</body>
+</html>
