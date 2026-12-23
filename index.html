@@ -66,9 +66,9 @@ rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden
 </style>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 
-<script src="lib/babylon-core.js?v=20261223c"></script>
-<script src="scenes.js?v=20261223c"></script>
-<script src="voices.js?v=20261223c"></script>
+<script src="lib/babylon-core.js?v=20261223d"></script>
+<script src="scenes.js?v=20261223d"></script>
+<script src="voices.js?v=20261223d"></script>
 <script>
 (function(){"use strict";
 const $=i=>document.getElementById(i), V3=(x,y,z)=>new B.Vector3(x,y,z), KEY="machi_v1";   /* never shared with the Ito apps */
@@ -319,7 +319,15 @@ let lastFocus=null;
 function sheet(html){lastFocus=document.activeElement;$("card").innerHTML=html;$("sheet").hidden=false;$("card").scrollTop=0;$("card").focus({preventScroll:true})}
 function closeSheet(){$("sheet").hidden=true;stopVoice();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
 $("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
-function menu(){sheet(`<h2>Scenes</h2><p>Watch one first, then act your part.</p>`+SCENES.map((s,i)=>`<button class="sc" data-i="${i}">${s.icon} ${ruby(s.t)}<small>${s.en}</small><small>${s.level}, ${s.mins}${S.done[s.id]?", played "+S.done[s.id]+"×":""}</small></button>`).join("")+`<div class="row"><button id="mc">Back to the street</button></div>`);
+/* updates: a Home Screen icon has no reload button, so the game brings its own. VER is the ?v= on the script tags. */
+const VER=(document.querySelector('script[src*="?v="]').getAttribute("src").split("?v=")[1]);let fresh=false,checked=0;
+async function refresh(){const b=$("mr");b.disabled=true;b.textContent="Getting the latest…";
+  try{const h=await(await fetch(location.href,{cache:"reload"})).text(),l=[...h.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);await Promise.all(l.map(u=>fetch(u,{cache:"reload"})));location.reload()}
+  catch(e){b.disabled=false;b.textContent="No connection. Try again"}}
+async function check(){if(Date.now()-checked<60000)return;checked=Date.now();
+  try{const q=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});if(!q.ok)return;const m=(await q.text()).match(/\?v=([\w.-]+)"/);if(m&&m[1]!==VER){fresh=true;$("bM").textContent="Scenes ・ New!";$("bM").style.cssText="background:var(--red);color:#fff"}}catch(e){}}
+check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+function menu(){sheet(`<h2>Scenes</h2><p>Watch one first, then act your part.</p>`+SCENES.map((s,i)=>`<button class="sc" data-i="${i}">${s.icon} ${ruby(s.t)}<small>${s.en}</small><small>${s.level}, ${s.mins}${S.done[s.id]?", played "+S.done[s.id]+"×":""}</small></button>`).join("")+`<div class="row"><button id="mc">Back to the street</button><button id="mr"${fresh?` class="go"`:""}>${fresh?"Update now":"Reload the game"}</button></div><p class="tip">Version ${VER}</p>`);$("mr").onclick=refresh;
   $("card").querySelectorAll(".sc").forEach(b=>b.onclick=()=>brief(SCENES[b.dataset.i]));$("mc").onclick=closeSheet}
 function brief(sc){sheet(`<h2>${ruby(sc.t)}</h2><p>${sc.intro}</p><p class="lab">Time to answer, when you act</p><div class="row" id="gp">${GAPS.map((g,i)=>`<button aria-pressed="${i===S.gap}">${g[0]}</button>`).join("")}</div><div class="row"><button id="bw">Watch</button><button id="ba" class="go">Act my part</button></div><p class="tip">${sc.tip}</p><button id="bb">Back</button>`);
   [...$("gp").children].forEach((b,i)=>b.onclick=()=>{S.gap=i;save();[...$("gp").children].forEach((x,j)=>x.setAttribute("aria-pressed",i===j))});$("bw").onclick=()=>play(sc,"watch");$("ba").onclick=()=>play(sc,"act");$("bb").onclick=menu}
