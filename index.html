@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>町 Machi: Japanese scenes</title>
-<meta name="claude:search" content="A small blocky 3D Japanese seaside street for practising everyday Japanese. Walk around, then watch or act out scenes such as mailing a parcel at the post office or booking a restaurant by phone. A language learning game with spoken dialogue, furigana and pauses for your own lines.">
+<meta name="claude:search" content="A small blocky 3D Japanese seaside street for practising everyday Japanese. Walk around, then watch or act out scenes such as mailing a parcel, booking a restaurant by phone, seeing a doctor about allergies or picking up a prescription. A language learning game with spoken dialogue, furigana and pauses for your own lines.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--paper:#fffdf8;--ink:#17323d;--dim:#54707a;--sea:#0f7f8c;--red:#d63a2f;--line:#d6e2e2;--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#a9dcea}
-body{color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;outline:0;touch-action:none}
 button{font:inherit;font-weight:700;color:inherit;min-height:44px;border:0;border-radius:14px;background:#e6f0ef;padding:8px 16px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
@@ -45,7 +46,7 @@ rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden
 #ctl{display:flex;gap:8px;margin-top:12px}#ctl button{flex:1;padding:8px 6px}
 #opts{display:grid;gap:8px;margin-top:10px}#opts button{text-align:left}
 </style>
-<section class="panel" id="hint"><p id="hintT">Tap the ground to walk. Drag to look around.</p><button class="go" id="hintB" hidden></button></section>
+<section class="panel" id="hint"><p id="hintT">Tap to walk, or hold to keep walking. Drag to look around.</p><button class="go" id="hintB" hidden></button></section>
 <section class="panel" id="talk" hidden aria-live="polite">
 <div id="who"><span id="whoN"></span><span id="cnt"></span></div>
 <p id="ja" lang="ja"></p><p id="en"></p><div id="opts"></div><div id="bar"><i></i></div>
@@ -65,9 +66,9 @@ rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden
 </style>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 
-<script src="lib/babylon-core.js"></script>
-<script src="scenes.js"></script>
-<script src="voices.js"></script>
+<script src="lib/babylon-core.js?v=20261223c"></script>
+<script src="scenes.js?v=20261223c"></script>
+<script src="voices.js?v=20261223c"></script>
 <script>
 (function(){"use strict";
 const $=i=>document.getElementById(i), V3=(x,y,z)=>new B.Vector3(x,y,z), KEY="machi_v1";   /* never shared with the Ito apps */
@@ -82,7 +83,7 @@ engine.setHardwareScalingLevel(1/Math.min(2,window.devicePixelRatio||1));
 const scene=new B.Scene(engine); scene.clearColor=B.Color4.FromHexString("#a9dceaff"); scene.skipPointerMovePicking=true;
 const hemi=new B.HemisphericLight("h",V3(.2,1,-.3),scene); hemi.intensity=.67; hemi.groundColor=B.Color3.FromHexString("#b9a894");
 const sun=new B.DirectionalLight("s",V3(.55,-1,.62),scene); sun.position=V3(-14,24,-16); sun.intensity=.5; sun.diffuse=B.Color3.FromHexString("#fff0d2");
-const shadow=new B.ShadowGenerator(1024,sun); shadow.usePercentageCloserFiltering=true; shadow.bias=.004; shadow.normalBias=.02; shadow.setDarkness(.35);
+const shadow=new B.ShadowGenerator(1536,sun); shadow.usePercentageCloserFiltering=true; shadow.bias=.004; shadow.normalBias=.02; shadow.setDarkness(.35);
 const mats={}, mat=h=>mats[h]||(mats[h]=(()=>{const m=new B.StandardMaterial(h,scene);m.diffuseColor=B.Color3.FromHexString(h);m.specularColor=B.Color3.Black();return m})());
 const statics=[];
 function fin(m,h,x,y,z,o={}){m.position.set(x,y,z);m.material=mat(h);if(o.ry)m.rotation.y=o.ry;if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;if(o.p)m.parent=o.p;else if(!o.live)statics.push({m,cast:o.cast!==false});return m}
@@ -101,20 +102,20 @@ function sign(text,w,ht,x,y,z,bg,fg,o={}){const k=o.k||128,t=new B.DynamicTextur
     const mw=Math.max(...L.map(l=>c.measureText(l).width));if(mw>W*.88){fs*=W*.88/mw;c.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`}
     L.forEach((l,i)=>c.fillText(l,W/2,H/2+(i-(L.length-1)/2)*lh));t.update()};
   draw();signs.push(draw);const p=B.CreatePlane("p",{width:w,height:ht},scene);p.material=m;p.position.set(x,y,z);if(o.ry)p.rotation.y=o.ry;return p}
-if(document.fonts&&document.fonts.load)document.fonts.load('900 40px "Zen Maru Gothic"','郵便局番号札電話').then(()=>signs.forEach(f=>f())).catch(()=>{});
+if(document.fonts&&document.fonts.load)document.fonts.load('900 40px "Zen Maru Gothic"','郵便局番号札電話内科薬処方受付診察室').then(()=>signs.forEach(f=>f())).catch(()=>{});
 
 /* ============ THE STREET ============  x = east, z = north, camera looks north.
    solid(x0,z0,x1,z1) marks floor nobody can walk on. */
 const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
 (function town(){
-  box("#8fcf7e",90,.4,60,0,-.5,30,{cast:false});                       // grass
-  box("#efe4d2",90,.42,2.6,0,-.42,-1.3,{cast:false});                  // pavement, shop side
-  box("#6f7f88",90,.3,4,0,-.36,-4.6,{cast:false});                     // road
-  box("#efe4d2",90,.42,1.6,0,-.42,-7.4,{cast:false});                  // pavement, sea side
-  box("#d9d3c6",90,.75,.45,0,0,-8.4); box("#2ea3b7",90,.2,30,0,-1.5,-23.6,{cast:false});
-  for(let x=-42;x<44;x+=3)box("#f7f3e8",1.4,.02,.12,x,-.06,-4.6,{cast:false});
+  box("#8fcf7e",136,.4,60,0,-.5,30,{cast:false});                       // grass
+  box("#efe4d2",136,.42,2.6,0,-.42,-1.3,{cast:false});                  // pavement, shop side
+  box("#6f7f88",136,.3,4,0,-.36,-4.6,{cast:false});                     // road
+  box("#efe4d2",136,.42,1.6,0,-.42,-7.4,{cast:false});                  // pavement, sea side
+  box("#d9d3c6",90,.75,.45,0,0,-8.4); box("#2ea3b7",136,.2,30,0,-1.5,-23.6,{cast:false});
+  for(let x=-42;x<66;x+=3)box("#f7f3e8",1.4,.02,.12,x,-.06,-4.6,{cast:false});
   for(let i=0;i<6;i++)box("#fffdf5",2.4,.02,.42,5.4,-.06,-6.2+i*.65,{cast:false});
-  [[-30,26,10],[-14,34,14],[6,38,17],[24,30,12],[38,36,15]].forEach(([x,z,r],i)=>soft(i%2?"#79bd7c":"#68b07a",r*2.2,r*1.1,r*1.5,x,0,z,{n:2.2,cast:false}));
+  [[-30,26,10],[-14,34,14],[6,38,17],[24,30,12],[38,36,15],[54,31,13]].forEach(([x,z,r],i)=>soft(i%2?"#79bd7c":"#68b07a",r*2.2,r*1.1,r*1.5,x,0,z,{n:2.2,cast:false}));
   /* post office: open on the street side like a doll's house */
   box("#e9ddc6",11,.06,8.2,-1,0,4,{cast:false}); box("#fff4df",11,3.3,.25,-1,0,8.1); box("#fff4df",.25,3.3,8.2,-6.5,0,4); box("#fff4df",.25,3.3,8.2,4.5,0,4);
   box("#d63a2f",11.3,.35,.5,-1,3.3,8.1); sign("〒 みなと町郵便局",6,1,-1,4.2,7.8,"#d63a2f","#ffffff"); box("#d63a2f",6.3,1.15,.2,-1,3.62,8.0);
@@ -139,15 +140,36 @@ const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
   box("#b67a48",1.3,1.5,.45,11.1,0,5.6);["#d63a2f","#0f7f8c","#f2b84b","#7a5ea8","#4fa35f"].forEach((c,i)=>box(c,.13,.42,.25,10.65+i*.17,1.5,5.55));solid(10.3,5.2,12,6);
   cyl("#d8744a",.2,.36,7,0,5.4);soft("#4fa35f",.7,.9,.7,7,.75,5.4,{n:2.4});solid(6.6,5,7.4,6);
   /* izakaya, hotel, small shop: outsides only for now */
+  const room=(a,b,floor,wall,roof)=>{const m=(a+b)/2,w=b-a;box(floor,w,.06,8.2,m,0,4,{cast:false});box(wall,w,3.3,.25,m,0,8.1);box(wall,.25,3.3,8.2,a,0,4);box(wall,.25,3.3,8.2,b,0,4);box(roof,w+.3,.35,.5,m,3.3,8.1);solid(a-.3,7.8,b+.3,8.6);solid(a-.3,0,a+.25,8.2);solid(b-.25,0,b+.3,8.2)};
   const house=(x,w,h,d,c,roof)=>{box(c,w,h,d,x,0,d/2+.2);box(roof,w+.6,.35,d+.7,x,h,d/2+.2);solid(x-w/2-.2,0,x+w/2+.2,d+.4)};
   house(-10.6,5.6,3.2,6,"#7a4b32","#33404a");sign("居酒屋 ゆうなぎ",4,.75,-10.6,2.72,.14,"#f7ead0","#7a2a1c");box("#f1c67c",1.7,1.9,.08,-10.6,0,.17);
   ["ゆ","う","な","ぎ"].forEach((t,i)=>sign(t,.5,.7,-11.4+i*.53,1.95,.02,"#27477a","#fff"));[-12.7,-8.5].forEach(x=>{soft("#e2452f",.5,.7,.5,x,1.75,-.12,{n:2.4});box("#33404a",.2,.08,.2,x,2.08,-.12)});
   house(17,7,8.5,6,"#f3efe6","#0f7f8c");sign("ホテル みなと",4.6,.85,17,7.4,.16,"#0f7f8c","#fff");for(let r=0;r<3;r++)for(let i=0;i<4;i++)box("#8fcfe0",.95,.9,.06,14.7+i*1.53,2.7+r*1.45,.18);box("#5a8f9c",1.8,2,.06,17,0,.18);
   house(-17.6,6,3.4,6,"#f7d9a0","#d8744a");sign("パン",1.8,.8,-17.6,2.8,.14,"#d8744a","#fff");box("#8fcfe0",3.6,1.3,.06,-17.6,.8,.18);
-  house(25,6,3.6,6,"#cfe3d3","#4a7fa5");box("#8fcfe0",3.6,1.4,.06,25,.8,.18);
+  /* clinic: reception and waiting on the left, the doctor's room on the right */
+  room(22,33,"#eef1ea","#f3fbf8","#2d8a78"); sign("みなと内科クリニック",6.6,1,27.5,4.2,7.8,"#2d8a78","#ffffff");box("#2d8a78",6.9,1.15,.2,27.5,3.62,8.0);
+  box("#e3f0ea",.18,2.7,4.9,28,0,5.5);solid(27.7,3,28.3,8.2);
+  box("#c98f58",4,1,.8,24.4,0,5.2);box("#fffaf0",4.2,.1,1,24.4,1,5.2);solid(22,4.6,26.7,5.8);sign("受付",1.2,.5,24.4,2.7,7.93,"#2d8a78","#fff");
+  box("#33505c",.34,.4,.1,25.8,1.18,5.3,{rx:.25});box("#dfe7e8",.42,.1,.4,25.8,1.1,5.2);box("#9ed8ea",.26,.26,.03,25.8,1.27,5.23,{rx:.25});       // card reader
+  box("#7fb7d8",3.6,.18,.6,25,.4,2.3);box("#7fb7d8",3.6,.5,.12,25,.58,2.6);box("#8d9aa0",3.2,.4,.3,25,0,2.3);solid(23.1,1.9,26.9,2.7);
+  cyl("#f0ece2",.24,.42,22.7,0,1.1);soft("#4fa35f",.8,1,.8,22.7,.95,1.1,{n:2.6});solid(22.3,.6,23.1,1.5);
+  sign("診察室",1.3,.5,30.5,2.75,7.93,"#17323d","#fff");
+  box("#d9b98c",2.6,.1,.95,30.3,.88,7.35);box("#c98f58",.1,.88,.85,29.1,0,7.35);box("#c98f58",.1,.88,.85,31.5,0,7.35);solid(28.8,6.7,31.8,8);
+  box("#33505c",.95,.6,.07,30.5,1.14,7.5);box("#d5eef5",.85,.5,.02,30.5,1.19,7.45);box("#33505c",.12,.18,.12,30.5,.98,7.52);box("#ffffff",.4,.02,.3,29.6,.98,7.2);
+  [29.55,31.15].forEach((x,i)=>{cyl(i?"#33505c":"#7fb7d8",.34,.14,x,.44,5.5);cyl("#8d9aa0",.06,.44,x,0,5.5,{t:8})});solid(29.2,5.1,29.9,5.9);solid(30.8,5.1,31.5,5.9);
+  box("#ffffff",.85,.22,2.6,32.35,.5,3.6);box("#8d9aa0",.7,.5,2.2,32.35,0,3.6);soft("#cfe6ee",.6,.2,.5,32.35,.82,4.5);solid(31.8,2.2,33,5);
+  /* pharmacy */
+  room(34,42,"#efe6da","#fffaf0","#4a7fa5"); sign("みなと薬局",4.2,1,38,4.2,7.8,"#4a7fa5","#ffffff");box("#4a7fa5",4.5,1.15,.2,38,3.62,8.0);
+  box("#b98a5a",5.8,1,.8,38.1,0,5.2);box("#fffaf0",6,.1,1,38.1,1,5.2);solid(35,4.6,41.3,5.8);
+  sign("処方せん受付",1.9,.46,36.6,2.85,7.93,"#d63a2f","#fff");sign("お薬のお渡し",1.9,.46,39.4,2.85,7.93,"#4a7fa5","#fff");
+  for(let k=0;k<3;k++){box("#d9b98c",6.6,.07,.42,38,.75+k*.6,7.7);for(let i=0;i<15;i++)if((i*7+k*3)%8)box(["#ffffff","#8fcfe0","#f2b84b","#f3a9bd","#9bd0a4","#f7ead0"][(i*5+k*2)%6],.3,.24+((i+k)%3)*.07,.26,35.05+i*.42,.82+k*.6,7.66)}solid(34,7.3,42,8.2);
+  box("#33505c",.5,.36,.08,40.95,1.2,5.35);box("#33505c",.28,.12,.24,40.95,1.1,5.1);
+  box("#f0a58f",2.6,.18,.6,36.4,.4,2.3);box("#f0a58f",2.6,.5,.12,36.4,.58,2.6);box("#8d9aa0",2.2,.4,.3,36.4,0,2.3);solid(35,1.9,37.8,2.7);
+  box("#d9b98c",.5,1.5,1.5,41.55,0,2.6);["#d63a2f","#f2b84b","#4fa35f","#8fcfe0"].forEach((c,i)=>box(c,.3,.26,.28,41.5,1.5,2.1+i*.33));solid(41,1.7,42,3.5);
+  box("#2d8a57",.5,.16,.08,34.7,3.95,7.7);box("#2d8a57",.16,.5,.08,34.7,3.78,7.7);
   /* vending machines, poles, trees, bench */
   [["#e2452f",5.05],["#3b78b8",5.75]].forEach(([c,x])=>{box(c,.62,1.7,.6,x,0,.55);box("#eaf6f8",.48,.75,.03,x,.78,.24);for(let i=0;i<6;i++)cyl(["#f2b84b","#4fa35f","#d63a2f"][i%3],.05,.17,x-.15+(i%3)*.15,.86+(i>2?.34:0),.22,{t:8})});solid(4.7,0,6.1,.9);
-  [-14,13,28].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
+  [-14,13,33.5].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
   [-12.5,-7,10.5,20].forEach((x,i)=>{cyl("#8b6647",.13,1.3,x,0,-7.5,{t:8});soft(i%2?"#f3a9bd":"#5cab63",1.5,1.4,1.5,x,1.85,-7.5,{n:2.7});solid(x-.3,-7.8,x+.3,-7.2)});
   box("#c98f58",1.8,.1,.5,-3.5,.42,-7.6);box("#c98f58",1.8,.35,.08,-3.5,.62,-7.86);box("#33505c",.1,.42,.4,-4.2,0,-7.6);box("#33505c",.1,.42,.4,-2.8,0,-7.6);solid(-4.5,-7.95,-2.5,-7.3);
   /* a little boat */
@@ -158,7 +180,14 @@ const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
 })();
 
 const SPOTS={postDoor:[0,-1.2],ticket:[3.6,.35,0,1],waiting:[2.7,2.9,-1,1],counter:[-4.4,3.9,0,1],printer:[3.5,4.1,0,1],clerk:[-4.4,6.5,0,-1],home:[9.2,-1],phone:[8,1.4,.2,-1],
-  scale:[-2.85,5.2,0,1]};
+  scale:[-2.85,5.2,0,1],
+  /* clinic and pharmacy. A 5th value of 1 means: sit down there */
+  clinicDoor:[27,-1.2],reception:[24.3,3.95,0,1],reader:[25.7,3.95,0,1],clinicSeat:[25.7,2.32,0,-1,1],patient:[29.55,5.5,1,-.6,1],
+  pharmDoor:[38,-1.2],rxIn:[36.6,3.95,0,1],pharmSeat:[36.8,2.32,0,-1,1],rxOut:[39.4,3.95,0,1],pharmIn:[36.6,6.5,0,-1],shelf:[37.9,6.65,0,1],pharmOut:[39.4,6.5,0,-1]};
+/* door = where the pin floats; name = shown when you walk up; shots = camera for a spot: [x, height, z, distance (tall, wide), beta, turn] */
+const PLACES={post:{door:"postDoor",name:"みなと町郵便局",shots:{counter:[-4.1,-.1,.4,5.1,10.5,8.5,1.02,.42]}},home:{door:"home",name:"うち"},
+  clinic:{door:"clinicDoor",name:"みなと内科クリニック",shots:{reception:[25,-.1,.4,5.1,10.5,8.5,1.02,.38],reader:[24.9,-.1,.4,5.1,10.5,8.5,1.02,.38],patient:[30.35,-.1,.3,5.5,9.5,7.6,1.1,0]}},
+  pharmacy:{door:"pharmDoor",name:"みなと薬局",shots:{rxIn:[36.9,-.1,.4,5.1,10.5,8.5,1.02,.38],rxOut:[39.2,-.1,.4,5.1,10.5,8.5,1.02,.3]}}};
 
 /* ============ PEOPLE ============ */
 const people=[];
@@ -175,6 +204,7 @@ function person(o){
   if(o.cap){soft(o.cap,1.04,.3,.94,0,.84,0,H);soft(o.cap,.6,.08,.3,0,.74,-.5,H)}
   const eye=x=>{const e=soft("#2b2430",.1,.15,.05,x,.38,-.4,{p:hd,n:2.4});return e},e1=eye(-.2),e2=eye(.2);
   soft("#f2a09a",.13,.07,.03,-.32,.24,-.385,{p:hd,n:2.4});soft("#f2a09a",.13,.07,.03,.32,.24,-.385,{p:hd,n:2.4});
+  if(o.glasses)[-.2,.2].forEach(x=>{const g=B.CreateTorus("g",{diameter:.27,thickness:.035,tessellation:16},scene);fin(g,"#33404a",x,.38,-.43,{p:hd,rx:Math.PI/2})});
   const mouth=soft("#a8433f",.15,.05,.04,0,.2,-.4,{p:hd,n:2.4});
   r.getChildMeshes().forEach(m=>{shadow.addShadowCaster(m,false);m.isPickable=false});
   const me={r,up,hd,aL,aR,legL,legR,mouth,eyes:[e1,e2],path:[],ry:0,t:Math.random()*9,act:null,at:0,talk:false,hold:false,sit:!!o.sit,speed:2.7,
@@ -185,6 +215,14 @@ function person(o){
   people.push(me);return me}
 const you=person({skin:"#d99a6c",hair:"#3a2420",top:"#f2b84b",legs:"#2f5570",bag:"#0f7f8c",long:1});
 const clerk=person({skin:"#f3cda5",hair:"#26222b",top:"#33547d",legs:"#26384c",tie:"#d63a2f"});clerk.put(-4.4,6.5,0,-1);
+const recep=person({skin:"#f6d3b0",hair:"#6b4530",top:"#f3a9bd",legs:"#5b5f78",long:1});
+const doctor=person({skin:"#eec39b",hair:"#55565c",top:"#ffffff",legs:"#40464e",tie:"#4a7fa5",glasses:1});
+const pharm=person({skin:"#f3cda5",hair:"#1f2a38",top:"#ffffff",legs:"#6d5b52",tie:"#2d8a78"});
+const boy=person({skin:"#f3cda5",hair:"#2b2430",top:"#d8744a",legs:"#33547d",cap:"#4a7fa5",sit:1});boy.put(23.45,2.35,0,-1);
+/* staff go back to these spots whenever a scene ends */
+const NPC={clerk,recep,doctor,pharm},POST={clerk:[-4.4,6.5,0,-1],recep:[24.3,6.5,0,-1],doctor:[31.15,5.5,-1,-.6,1],pharm:[36.6,6.5,0,-1]};
+const settle=(p,q)=>{p.sit=!!q[4];p.r.position.y=q[4]?.14:0;if(q.length>2)p.look(q[2],q[3])};
+const home=()=>Object.entries(POST).forEach(([k,q])=>{NPC[k].put(q[0],q[1],q[2],q[3]);settle(NPC[k],q)});home();
 const gran=person({skin:"#f3cda5",hair:"#cfcfd4",top:"#8f6fb0",legs:"#6d5b52",sit:1});gran.put(1,2.35,0,-1);gran.r.position.y=.14;
 const walker=person({skin:"#efc39a",hair:"#5a3825",top:"#5cab63",legs:"#40464e",cap:"#fff4df"});walker.put(-13,-7.1,1,0);walker.speed=1.2;walker.stroll=1;
 you.put(1.2,-1.4,0,-1);
@@ -194,10 +232,22 @@ const phone=new B.TransformNode("ph",scene);soft("#17323d",.07,.26,.14,0,0,0,{p:
 function putParcel(at){parcel.setEnabled(at!=="gone");you.hold=at==="you";plab.setEnabled(printed);
   if(at==="you"){parcel.parent=you.up;parcel.position.set(0,.2,-.42)}else{parcel.parent=null;if(at==="counter")parcel.position.set(-3.8,1.29,5.1);if(at==="scale")parcel.position.set(-2.85,1.41,5.25)}}
 let printed=false;
+/* small things: {prop:"card", at:"you" | a SURF name | "gone"} */
+const SURF={desk:[25,1.1,5],reader:[25.8,1.2,5.1],rxDesk:[37.4,1.1,5],outDesk:[40.1,1.1,5]}, PROPS={};
+const thing=(n,dx,parts)=>{const t=new B.TransformNode(n,scene);parts.forEach(([c,w,h,d,x,y,z])=>{const m=soft(c,w,h,d,x,y,z,{p:t,n:9,s:4});shadow.addShadowCaster(m,false);m.isPickable=false});t.setEnabled(false);PROPS[n]={t,dx}};
+thing("card",0,[["#f3a9bd",.34,.03,.22,0,.02,0],["#ffffff",.1,.032,.12,-.08,.022,0]]);
+thing("form",0,[["#b67a48",.42,.03,.54,0,.015,0],["#ffffff",.36,.03,.46,0,.03,-.02],["#8d9aa0",.16,.05,.06,0,.04,.23]]);
+thing("rx",-.1,[["#ffffff",.36,.02,.5,0,.015,0],["#4a7fa5",.26,.022,.04,0,.017,.17],["#b9c4c8",.26,.022,.03,0,.017,.05],["#b9c4c8",.26,.022,.03,0,.017,-.04]]);
+thing("letter",.36,[["#f2dfae",.5,.04,.3,0,.02,0],["#d63a2f",.1,.045,.1,.15,.022,.05]]);
+thing("book",-.3,[["#5cab63",.3,.05,.4,0,.025,0],["#ffffff",.2,.052,.1,0,.027,.08]]);
+thing("meds",.1,[["#ffffff",.42,.5,.2,0,.25,0],["#4a7fa5",.3,.1,.21,0,.33,0]]);
+thing("spray",.42,[["#ffffff",.16,.24,.16,0,.12,0],["#4a7fa5",.09,.16,.09,0,.3,0]]);
+function putThing(n,at){const {t,dx}=PROPS[n];t.setEnabled(at!=="gone");PROPS[n].at=at;if(at==="you"){t.parent=you.up;t.position.set(0,.14,-.44);t.rotation.x=n==="meds"?0:.5}else{t.parent=null;t.rotation.x=0;const s=SURF[at];if(s)t.position.set(s[0]+dx,s[1],s[2])}
+  you.hold=Object.values(PROPS).some(p=>p.at==="you")}
 
 /* ============ WALKING: a small grid + A* ============ */
-const X0=-22,X1=24,Z0=-8,Z1=8.5,C=.4,NX=Math.ceil((X1-X0)/C),NZ=Math.ceil((Z1-Z0)/C),R=.28;
-const free=new Uint8Array(NX*NZ);for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;free[j*NX+i]=!solids.some(s=>x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)&&!(z>0&&!(x>-6.5&&x<4.5)&&!(x>6.4&&x<12))?1:0}
+const X0=-22,X1=44,Z0=-8,Z1=8.5,C=.4,NX=Math.ceil((X1-X0)/C),NZ=Math.ceil((Z1-Z0)/C),R=.28;
+const free=new Uint8Array(NX*NZ);for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;free[j*NX+i]=!solids.some(s=>x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)&&!(z>0&&!(x>-6.5&&x<4.5)&&!(x>6.4&&x<12)&&!(x>22&&x<33)&&!(x>34&&x<42))?1:0}
 const cell=(x,z)=>{let i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);i=Math.max(0,Math.min(NX-1,i));j=Math.max(0,Math.min(NZ-1,j));if(free[j*NX+i])return j*NX+i;let b=-1,bd=1e9;for(let k=0;k<free.length;k++)if(free[k]){const d=(k%NX-i)**2+(Math.floor(k/NX)-j)**2;if(d<bd){bd=d;b=k}}return b};
 const ctr=k=>[X0+(k%NX+.5)*C,Z0+(Math.floor(k/NX)+.5)*C];
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(C/3));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n,k=Math.floor((z-Z0)/C)*NX+Math.floor((x-X0)/C);if(!free[k])return false}return true};
@@ -236,17 +286,17 @@ async function whilePaused(r){while(r.paused&&!r.dead)await new Promise(k=>setTi
 const GAPS=[["Short",.7],["Normal",1],["Long",1.6],["Wait for me",Infinity]];
 async function play(sc,mode){
   audio();closeSheet();if(run)stop();printed=false;const r=run={sc,mode,flags:new Set(),dead:false,paused:false,n:0,log:[]};r.total=0;
-  const sp=SPOTS[sc.start];you.put(sp[0],sp[1],sp[2]||0,sp[3]||1);phone.setEnabled(sc.place==="home");you.call=sc.place==="home";
+  const sp=SPOTS[sc.start];settle(you,[0,0]);you.put(sp[0],sp[1],sp[2]||0,sp[3]||1);phone.setEnabled(sc.place==="home");you.call=sc.place==="home";yaw=0;
   $("hint").hidden=true;$("bM").hidden=true;snap=true;$("tP").textContent="Pause";
   await steps(sc.steps,r);if(r.dead)return;
   S.done[sc.id]=(S.done[sc.id]||0)+1;save();stop();script(sc,r.log,mode)}
-function stop(){if(!run)return;run.dead=true;run=null;stopVoice();$("talk").hidden=true;$("hint").hidden=false;$("bM").hidden=false;people.forEach(p=>{p.talk=false;p.act=null});clerk.look(0,-1);you.path=[];you.call=false;phone.setEnabled(false);printed=false;putParcel("gone")}
-const npcOf=(sc,w)=>w==="you"?you:({clerk}[sc.cast[w].npc]||null);
+function stop(){if(!run)return;const near0=run.sc.place;run.dead=true;run=null;stopVoice();$("talk").hidden=true;$("hint").hidden=false;$("bM").hidden=false;people.forEach(p=>{p.talk=false;p.act=null});home();if(you.sit){settle(you,[0,0]);const q=SPOTS[PLACES[near0].door];you.put(q[0],q[1],0,-1)}you.path=[];Object.keys(PROPS).forEach(k=>putThing(k,"gone"));you.call=false;phone.setEnabled(false);printed=false;putParcel("gone")}
+const npcOf=(sc,w)=>w==="you"?you:(NPC[sc.cast[w].npc]||null);
 function show(o){const t=$("talk");t.hidden=false;t.classList.toggle("you",!!o.you);$("whoN").textContent=o.name||"";$("cnt").textContent=o.cnt||"";$("ja").innerHTML=o.ja||"";$("ja").hidden=!o.ja;$("en").textContent=o.en||"";$("en").className=o.cue?"cue":"";$("en").hidden=!(o.en&&(S.en||o.force));$("opts").innerHTML="";$("bar").hidden=!o.bar;$("tN").textContent=o.next||"Next";$("tN").hidden=!!o.pick;$("tR").disabled=!o.line;$("tR").style.opacity=o.line?1:.4;if(run){run.line=o.line||null;run.showBar=!!o.bar}}
 async function steps(list,r){const sc=r.sc;
   for(const s of list){if(r.dead)return;await whilePaused(r);if(r.dead)return;
-    if(s.go){const p=npcOf(sc,s.go),q=SPOTS[s.to];p.path=route(p.r.position.x,p.r.position.z,q[0],q[1]);$("talk").hidden=!$("ja").hidden;let g=0;while(p.path.length&&!r.dead&&g++<400)await new Promise(k=>setTimeout(k,50));if(r.dead)return;p.r.position.x=q[0];p.r.position.z=q[1];if(q.length>2)p.look(q[2],q[3])}
-    else if(s.prop){putParcel(s.at)} else if(s.sfx){if(s.sfx==="print")printed=true;await hold(r,sfx(s.sfx))} else if(s.wait){await hold(r,s.wait)} else if(s.set)r.flags.add(s.set)
+    if(s.go){const p=npcOf(sc,s.go),q=SPOTS[s.to];settle(p,[0,0]);p.path=route(p.r.position.x,p.r.position.z,q[0],q[1]);p.path.push([q[0],q[1]]);$("talk").hidden=!$("ja").hidden;let g=0;while(p.path.length&&!r.dead&&g++<400)await new Promise(k=>setTimeout(k,50));if(r.dead)return;p.r.position.x=q[0];p.r.position.z=q[1];settle(p,q)}
+    else if(s.prop){s.prop==="parcel"?putParcel(s.at):putThing(s.prop,s.at)} else if(s.sfx){if(s.sfx==="print")printed=true;await hold(r,sfx(s.sfx))} else if(s.wait){await hold(r,s.wait)} else if(s.set)r.flags.add(s.set)
     else if(s.if){if(r.flags.has(s.if))await steps(s.steps,r)}
     else if(s.say){show({name:"",en:s.say,force:1,cue:1});await hold(r,1700)}
     else if(s.choice){let k=0;if(r.mode==="act"){show({you:1,name:"Your choice",en:"What will you do?",force:1,cue:1,pick:1});k=await new Promise(ok=>{r.pick=ok;s.choice.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.en;b.onclick=()=>{audio();ok(i)};$("opts").append(b)})});r.pick=null}if(r.dead)return;await steps(s.choice[k].steps,r)}
@@ -282,20 +332,27 @@ $("hintB").onclick=()=>near&&brief(near);
 
 /* ============ CAMERA + INPUT ============ */
 const cam=new B.ArcRotateCamera("cam",-Math.PI/2,.95,17,V3(0,1,0),scene);cam.minZ=.5;cam.maxZ=110;cam.fov=.72;let yaw=0,snap=true;const keys={};
-let dn=null;cv.addEventListener("pointerdown",e=>{dn={x:e.clientX,y:e.clientY,yaw,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener("pointermove",e=>{if(!dn)return;const d=e.clientX-dn.x;dn.m=Math.max(dn.m,Math.hypot(d,e.clientY-dn.y));if(dn.m>9)yaw=Math.max(-.75,Math.min(.75,dn.yaw-d*.005))});
-cv.addEventListener("pointerup",e=>{const d=dn;dn=null;if(!d||d.m>9||run)return;const q=cv.getBoundingClientRect(),k=engine.getHardwareScalingLevel(),ray=scene.createPickingRay((e.clientX-q.left)/1,(e.clientY-q.top)/1,B.Matrix.Identity(),cam),t=-ray.origin.y/ray.direction.y;if(t>0&&t<80){const x=ray.origin.x+ray.direction.x*t,z=ray.origin.z+ray.direction.z*t;you.path=route(you.r.position.x,you.r.position.z,x,z);mark.position.set(x,.09,z);markT=1}});
-cv.addEventListener("pointercancel",()=>dn=null);
+/* tap = walk there, drag = turn, hold still = keep walking toward the finger (it can then steer) */
+const TURN=1.35,ground=(x,y)=>{const q=cv.getBoundingClientRect(),ray=scene.createPickingRay(x-q.left,y-q.top,B.Matrix.Identity(),cam),t=-ray.origin.y/ray.direction.y;return t>0&&t<80?[ray.origin.x+ray.direction.x*t,ray.origin.z+ray.direction.z*t]:null};
+const walkTo=(x,y)=>{const g=ground(x,y);if(g)you.path=route(you.r.position.x,you.r.position.z,g[0],g[1]);return g};
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+let dn=null;cv.addEventListener("pointerdown",e=>{dn={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,t:performance.now(),yaw,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointermove",e=>{if(!dn)return;dn.cx=e.clientX;dn.cy=e.clientY;if(dn.walk)return;const d=e.clientX-dn.x;dn.m=Math.max(dn.m,Math.hypot(d,e.clientY-dn.y));if(dn.m>9)yaw=Math.max(-TURN,Math.min(TURN,dn.yaw-d*.006))});
+cv.addEventListener("pointerup",e=>{const d=dn;dn=null;if(!d||run)return;if(d.walk){you.path=[];return}if(d.m>9)return;const g=walkTo(e.clientX,e.clientY);if(g){mark.position.set(g[0],.09,g[1]);markT=1}});
+cv.addEventListener("pointercancel",()=>{if(dn&&dn.walk&&!run)you.path=[];dn=null});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet();if($("sheet").hidden)keys[e.key.toLowerCase()]=1});addEventListener("keyup",e=>delete keys[e.key.toLowerCase()]);addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
 const mark=B.CreateCylinder("mk",{diameter:.7,height:.03,tessellation:24},scene);mark.material=mat("#ffffff").clone("mk");mark.isPickable=false;mark.visibility=0;let markT=0;
-const pins=SCENES.map(s=>{const q=SPOTS[s.place==="post"?"postDoor":"home"],n=new B.TransformNode("pin",scene);soft("#d63a2f",.5,.5,.5,0,.35,0,{p:n,n:2.6});const c=cyl("#d63a2f",.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6});n.position.set(q[0],2.6,q[1]);n.getChildMeshes().forEach(m=>m.isPickable=false);return{n,s,q}});
+const pins=SCENES.map(s=>{const q=SPOTS[PLACES[s.place].door],n=new B.TransformNode("pin",scene);soft("#d63a2f",.5,.5,.5,0,.35,0,{p:n,n:2.6});const c=cyl("#d63a2f",.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6});n.position.set(q[0],2.6,q[1]);n.getChildMeshes().forEach(m=>m.isPickable=false);return{n,s,q}});
 
 /* ============ EVERY FRAME ============ */
 const lerp=(a,b,k)=>a+(b-a)*k;let clock=0;
 function tick(dt){clock+=dt;const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),kz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
   if(!run&&(kx||kz)&&$("sheet").hidden){const l=Math.hypot(kx,kz),x=you.r.position.x+kx/l*.6,z=you.r.position.z+kz/l*.6;you.path=clear([you.r.position.x,you.r.position.z],[x,z])?[[x,z]]:clear([you.r.position.x,you.r.position.z],[x,you.r.position.z])&&kx?[[x,you.r.position.z]]:kz&&clear([you.r.position.x,you.r.position.z],[you.r.position.x,z])?[[you.r.position.x,z]]:[]}
+  if(dn&&!run&&dn.m<=9&&performance.now()-dn.t>280)dn.walk=true;
+  if(dn&&dn.walk&&!run&&(dn.n=(dn.n||0)-dt)<=0){dn.n=.18;walkTo(dn.cx,dn.cy)}
   if(!walker.path.length&&walker.stroll){walker.stroll*=-1;walker.path=[[walker.stroll>0?18:-18,-7.05]]}
-  for(const p of people){p.t+=dt;p.at+=dt;let mv=false;const q=p.path[0];if(q&&!(run&&run.paused&&p===you)){const dx=q[0]-p.r.position.x,dz=q[1]-p.r.position.z,d=Math.hypot(dx,dz),s=p.speed*dt;if(d<=s){p.r.position.x=q[0];p.r.position.z=q[1];p.path.shift()}else{p.r.position.x+=dx/d*s;p.r.position.z+=dz/d*s}if(d>.01)p.look(dx,dz);mv=true}
+  for(const p of people){const far=p!==you&&Math.abs(p.r.position.x-cam.target.x)>24+Math.abs(yaw)*18;if(far===p.r.isEnabled(false))p.r.setEnabled(!far);   /* people out of sight cost nothing */
+    p.t+=dt;p.at+=dt;let mv=false;const q=p.path[0];if(q&&!(run&&run.paused&&p===you)){const dx=q[0]-p.r.position.x,dz=q[1]-p.r.position.z,d=Math.hypot(dx,dz),s=p.speed*dt;if(d<=s){p.r.position.x=q[0];p.r.position.z=q[1];p.path.shift()}else{p.r.position.x+=dx/d*s;p.r.position.z+=dz/d*s}if(d>.01)p.look(dx,dz);mv=true}
     let a=p.ry-p.r.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.r.rotation.y+=a*Math.min(1,dt*11);
     const w=mv?Math.sin(p.t*11*(p.speed/2.7)):0;p.legL.position.z=w*.17;p.legR.position.z=-w*.17;p.legL.position.y=.25+Math.max(0,w)*.08;p.legR.position.y=.25+Math.max(0,-w)*.08;p.up.position.y=.45+(mv?Math.abs(w)*.04:Math.sin(p.t*2)*.008);
     if(p.sit){p.legL.position.z=p.legR.position.z=-.22;p.legL.position.y=p.legR.position.y=.3}
@@ -306,10 +363,10 @@ function tick(dt){clock+=dt;const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys
     p.mouth.scaling.y=p.talk?1+Math.abs(Math.sin(p.t*13))*2.4:1;const bl=(p.t%3.7)<.12?.12:1;p.eyes[0].scaling.y=p.eyes[1].scaling.y=bl}
   pins.forEach((p,i)=>{p.n.setEnabled(!run);p.n.position.y=2.6+Math.sin(clock*2.4+i)*.12;p.n.rotation.y=clock*1.2});
   markT=Math.max(0,markT-dt*1.4);mark.visibility=markT*.8;mark.scaling.x=mark.scaling.z=1.4-markT*.5;
-  if(!run){let n=null;pins.forEach(p=>{if(Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<1.7)n=p.s});if(n!==near||tick.f){near=n;tick.f=0;$("hintB").hidden=!n;if(n){$("hintB").textContent=n.en;$("hintT").textContent=n.place==="post"?"みなと町郵便局":"うち"}else $("hintT").textContent="Tap the ground to walk. Drag to look around."}}
+  if(!run){let n=null;pins.forEach(p=>{if(Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<1.7)n=p.s});if(n!==near||tick.f){near=n;tick.f=0;$("hintB").hidden=!n;if(n){$("hintB").textContent=n.en;$("hintT").textContent=PLACES[n.place].name}else $("hintT").textContent="Tap to walk, or hold to keep walking. Drag to look around."}}
   /* camera: wide on the street, close in a scene; aim low so the caption panel never covers anyone */
-  const tall=innerHeight>innerWidth*1.1,yp=you.r.position;let tx=yp.x,tz=yp.z,ty=tall?1.5:1.3,rad=tall?23:18,be=1.03,al=yaw;
-  if(run){const c=run.sc.place==="post"&&Math.hypot(yp.x+4.4,yp.z-3.9)<.6;if(run.sc.place==="home"){rad=tall?9.5:8;be=1.12;ty=tall?.1:.3;al+=.12}else if(c){tx=-4.1;tz=5.1;rad=tall?10.5:8.5;be=1.02;ty=tall?-.1:.4;al+=.42}else{rad=tall?13:11;ty=.2;be=.95}}
+  const tall=innerHeight>innerWidth*1.1,yp=you.r.position;let tx=yp.x,tz=yp.z,ty=tall?1.5:1.3,rad=tall?23:18,be=1.03,lim=run||yp.z>.2?.7:TURN,al=Math.max(-lim,Math.min(lim,yaw));   /* indoors a wide turn would only show walls */
+  if(run){const sh=PLACES[run.sc.place].shots||{},c=Object.keys(sh).find(n=>Math.hypot(yp.x-SPOTS[n][0],yp.z-SPOTS[n][1])<.6);if(run.sc.place==="home"){rad=tall?9.5:8;be=1.12;ty=tall?.1:.3;al+=.12}else if(c){const q=sh[c];tx=q[0];ty=tall?q[1]:q[2];tz=q[3];rad=tall?q[4]:q[5];be=q[6];al+=q[7]}else{rad=tall?13:11;ty=.2;be=.95}}
   const k=snap?1:Math.min(1,dt*3.2);snap=false;cam.target.x=lerp(cam.target.x,tx,k);cam.target.y=lerp(cam.target.y,ty,k);cam.target.z=lerp(cam.target.z,tz,k);cam.radius=lerp(cam.radius,rad,k);cam.beta=lerp(cam.beta,be,k);cam.alpha=lerp(cam.alpha,-Math.PI/2+al,k)}
 tick.f=1;scene.onBeforeRenderObservable.add(()=>tick(Math.min(.05,engine.getDeltaTime()/1000)));
 addEventListener("resize",()=>engine.resize());const frame=()=>scene.render();engine.runRenderLoop(frame);
