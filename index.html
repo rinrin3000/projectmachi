@@ -70,8 +70,8 @@ rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden
 <div id="fade"></div>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 
-<script src="lib/babylon-core.js?v=20261224c"></script>
-<script src="scenes.js?v=20261224c"></script>
+<script src="lib/babylon-core.js?v=20261224d"></script>
+<script src="scenes.js?v=20261224d"></script>
 <script>
 (function(){"use strict";
 const $=i=>document.getElementById(i), V3=(x,y,z)=>new B.Vector3(x,y,z), KEY="machi_v1";   /* never shared with the Ito apps */
@@ -509,9 +509,13 @@ cv.addEventListener("pointerup",e=>{const d=dn;dn=null;if(!d||run)return;if(d.wa
 cv.addEventListener("pointercancel",()=>{if(dn&&dn.walk&&!run)you.path=[];dn=null});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet();if($("sheet").hidden)keys[e.key.toLowerCase()]=1});addEventListener("keyup",e=>delete keys[e.key.toLowerCase()]);addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
 const mark=B.CreateCylinder("mk",{diameter:.7,height:.03,tessellation:24},scene);mark.material=mat("#ffffff").clone("mk");mark.isPickable=false;mark.visibility=0;let markT=0;
-/* one red pin per place that has scenes, one blue pin at each end that leads to the next block */
+/* one red pin per place that has scenes, one big blue sign with a glowing spot at each end that leads to the next block */
 const pins=[...Object.entries(PLACES).filter(([k])=>byPlace(k).length).map(([k,p])=>({s:{k,name:p.name},q:SPOTS[p.door],c:"#d63a2f"})),
-  {s:{name:"駅前ブロックへ",en:"Go to the station block",go:"toUmi"},q:SPOTS.toEki,c:"#2f6fb0"},{s:{name:"海辺ブロックへ",en:"Go to the seaside block",go:"toEki"},q:SPOTS.toUmi,c:"#2f6fb0"},{s:{name:"港ブロックへ",en:"Go to the harbor block",go:"backEki"},q:SPOTS.toMinato,c:"#2f6fb0"},{s:{name:"駅前ブロックへ",en:"Go to the station block",go:"toMinato"},q:SPOTS.backEki,c:"#2f6fb0"}].map(o=>{const{q,c}=o,n=new B.TransformNode("pin",scene);soft(c,.5,.5,.5,0,.35,0,{p:n,n:2.6});cyl(c,.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6});n.position.set(q[0],2.6,q[1]);n.getChildMeshes().forEach(m=>m.isPickable=false);return{...o,n,b:blockAt(q[0])}});
+  ...[["駅前","station","toEki","toUmi","▶"],["海辺","seaside","toUmi","toEki","◀"],["港","harbor","toMinato","backEki","▶"],["駅前","station","backEki","toMinato","◀"]].map(([t,en,at,go,ar])=>({s:{name:t+"ブロックへ",en:`Go to the ${en} block`,go},q:SPOTS[at],c:"#2f6fb0",ar,t:t+"ブロック"}))].map(o=>{const{q,c}=o,n=new B.TransformNode("pin",scene);n.position.set(q[0],2.6,q[1]);
+  if(o.ar){soft("#ffffff",2.75,1.75,.16,0,.75,.1,{p:n,n:9});soft(c,2.6,1.6,.2,0,.75,.08,{p:n,n:9});[[o.t,.62,1.12],[o.ar,.78,.44]].forEach(([t,ht,y])=>{const s=sign(t,2.35,ht,0,y,-.05,c,"#ffffff");s.parent=n;s.renderingGroupId=0});n.billboardMode=2;
+    const disc=(r,h,y,v)=>{const m=cyl(c,r,h,q[0],y,q[1],{live:1,t:32});m.material=mat(c).clone("gate");m.material.emissiveColor=B.Color3.FromHexString("#3f8fdc");m.visibility=v;m.isPickable=false;return m};o.fx=[disc(.95,.03,.07,.75),disc(1.5,.02,.06,.4),disc(.95,2.2,.07,.16)]}
+  else{soft(c,.5,.5,.5,0,.35,0,{p:n,n:2.6});cyl(c,.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6})}
+  n.getChildMeshes().forEach(m=>m.isPickable=false);return{...o,n,b:blockAt(q[0])}});
 setBlock(0);
 
 /* ============ EVERY FRAME ============ */
@@ -531,9 +535,9 @@ function tick(dt){clock+=dt;const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys
     const t=p.at;if(p.act==="bow"){bend=t<.35?t/.35:t<1.1?1:Math.max(0,1-(t-1.1)/.45);bend*=.55;if(t>1.6)p.act=null}else if(p.act==="nod"){nod+=Math.sin(Math.min(t,1)*Math.PI*4)*.16;if(t>1)p.act=null}else if(p.act==="point"){lx=1.45;if(t>3)p.act=null}else if(p.act==="think"){tilt=.14;if(!p.hold&&!p.call)rx=.5}else if(p.act==="lean"){bend=.08;if(t>1.5)p.act=null}
     const k=Math.min(1,dt*12);p.aL.rotation.x=lerp(p.aL.rotation.x,lx,k);p.aR.rotation.x=lerp(p.aR.rotation.x,rx,k);p.aR.rotation.z=lerp(p.aR.rotation.z,rz,k);p.up.rotation.x=lerp(p.up.rotation.x,-bend,k);p.hd.rotation.x=lerp(p.hd.rotation.x,-nod,k);p.hd.rotation.z=lerp(p.hd.rotation.z,tilt,k);
     p.mouth.scaling.y=p.talk?1+Math.abs(Math.sin(p.t*13))*2.4:1;const bl=(p.t%3.7)<.12?.12:1;p.eyes[0].scaling.y=p.eyes[1].scaling.y=bl}
-  pins.forEach((p,i)=>{p.n.setEnabled(!run&&p.b===block);p.n.position.y=2.6+Math.sin(clock*2.4+i)*.12;p.n.rotation.y=clock*1.2});
+  pins.forEach((p,i)=>{p.n.setEnabled(!run&&p.b===block);p.n.position.y=2.6+Math.sin(clock*2.4+i)*.12;if(!p.ar)p.n.rotation.y=clock*1.2;else{const k=clock*.55%1;p.fx.forEach(m=>m.setEnabled(!run&&p.b===block));p.fx[1].scaling.x=p.fx[1].scaling.z=.65+k*.6;p.fx[1].visibility=.5*(1-k)}});
   markT=Math.max(0,markT-dt*1.4);mark.visibility=markT*.8;mark.scaling.x=mark.scaling.z=1.4-markT*.5;
-  if(!run){let n=null;pins.forEach(p=>{if(p.b===block&&Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<1.7)n=p.s});if(n!==near||tick.f){near=n;tick.f=0;const L=$("hintL");L.innerHTML="";const add=(t,f)=>{const b=document.createElement("button");b.className="go";b.textContent=t;b.onclick=f;L.append(b)};
+  if(!run){let n=null;pins.forEach(p=>{if(p.b===block&&Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<(p.ar?2.4:1.7))n=p.s});if(n!==near||tick.f){near=n;tick.f=0;const L=$("hintL");L.innerHTML="";const add=(t,f)=>{const b=document.createElement("button");b.className="go";b.textContent=t;b.onclick=f;L.append(b)};
     if(n){$("hintT").textContent=n.name;if(n.go)add(n.en,()=>travel(n.go));else{const l=byPlace(n.k);if(l.length===1)add(l[0].en,()=>brief(l[0]));else add(`Choose a situation (${l.length})`,()=>{sheet(`<h2>${n.name}</h2><p>What's happening today?</p>`+l.map(card).join("")+`<button id="mc">Back to the street</button>`);wire();$("mc").onclick=closeSheet})}}
     else $("hintT").textContent="Tap to walk, or hold to keep walking. Drag to look around."}}
   /* camera: wide on the street, close in a scene; aim low so the caption panel never covers anyone */
