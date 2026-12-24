@@ -17,7 +17,8 @@
      {hub:[{en, steps}], q, out:{en, steps}}  topics in any order until the learner picks out
      {use:"name"}                 play SHARED steps (list the name in the scene's uses:[…])
      {set:"flag"} {if:"flag", steps} {unless:"flag", steps}   flags of a finished scene stay readable as "scene-id.flag"
-     {put:who, to:"spot"}  {phone:1|0}
+     {put:who, to:"spot"}  {phone:1|0}  {dark:0..1}  {grip:who}   dim the room / hands on a steering wheel
+     scene option arrive:"spot": where the learner stands after finishing (default: the scene's own place)
    voice: see V in tools/voices.py      via: room | pa | phone  (how it sounds)                                */
 /* Steps used by more than one scene: {use:"name"}. Each one gets its own voice file, and a scene lists it in uses:[…]. */
 window.SHARED = {
@@ -940,6 +941,698 @@ window.SCENES = [
     {who:"unyu", ja:"はい、{封印|ふういん}も{終|お}わりました。これで{手続|てつづ}きは{完了|かんりょう}です。", en:"There, the seal's on, too. That completes the procedure.", act:"nod", n:"完了 = complete. The most beautiful word in Japanese bureaucracy."},
     {who:"you", ja:"やっと{終|お}わった！…すみません、ありがとうございました。", en:"Finally done! …Sorry, I mean, thank you very much.", n:"やっと = at last, after a struggle."},
     {who:"unyu", ja:"お{疲|つか}れさまでした。{任意保険|にんいほけん}もお{忘|わす}れなく。{安全運転|あんぜんうんてん}でお{帰|かえ}りください。", en:"Well done. Don't forget the voluntary insurance. Drive home safely.", act:"bow", n:"お忘れなく = don't forget. 安全運転 = safe driving."}
+  ]
+},
+/* ---------- calls when something at home breaks ---------- */
+{
+  id:"power-call", place:"home", start:"phone", icon:"⚡",
+  t:"{停電|ていでん}で{電力会社|でんりょくがいしゃ}に{電話|でんわ}する", en:"Phone call: the power is out",
+  level:"N3 to N2", mins:"4 min",
+  intro:"It's evening and every light in your apartment just went out. The neighbors still have power. The operator talks you through the breaker box.",
+  tip:"If the whole neighborhood is dark, wait and check the grid company's outage page. If it's only you, look at the 分電盤 first. The order here follows TEPCO's guide: small switches off, 漏電ブレーカー on, then small switches on one at a time. With a smart meter there may be no separate アンペアブレーカー. Smoke, a burning smell or water near the box means don't touch it, and call for help.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, op:{name:"Power company", voice:"power", via:"phone"} },
+  steps:[
+    {sfx:"click"}, {dark:1}, {say:"Click. Every light goes out."}, {sfx:"ring"}, {sfx:"pickup"},
+    {who:"op", ja:"お{電話|でんわ}ありがとうございます。みなと{電力|でんりょく}でございます。どうなさいましたか。", en:"Thank you for calling. This is Minato Electric. What seems to be the trouble?"},
+    {who:"you", ja:"すみません、{急|きゅう}に{部屋|へや}の{電気|でんき}が{全部|ぜんぶ}{消|き}えてしまいました。", en:"Excuse me, all the lights in my apartment suddenly went out.", n:"〜てしまいました adds “unfortunately”. 電気が消える = the lights go out. 電気を消す = you turn them off."},
+    {who:"op", ja:"ご{不便|ふべん}をおかけしております。{近所|きんじょ}の{電気|でんき}は、ついていますか。", en:"I'm sorry for the inconvenience. Are the lights on in your neighborhood?", n:"This question decides everything: is it the area, or only your home?"},
+    {who:"you", ja:"{隣|となり}の{部屋|へや}はついています。うちだけみたいです。", en:"The apartment next door has light. It seems to be only mine.", n:"うち = my place. みたいです = it seems."},
+    {who:"op", ja:"では、{分電盤|ぶんでんばん}を{見|み}ていただけますか。{玄関|げんかん}や{洗面所|せんめんじょ}の{上|うえ}のほうにあることが{多|おお}いです。", en:"Then could you look at your breaker box? It's often high up in the entrance or the washroom.", n:"分電盤 = breaker box."},
+    {who:"you", ja:"スイッチがたくさん{並|なら}んでいる{箱|はこ}ですね。{見|み}つけました。", en:"The box with lots of switches in a row, right? Found it.", n:"Don't know the word? Describe the thing. It works every time."},
+    {who:"op", ja:"{暗|くら}いので、{足元|あしもと}にお{気|き}をつけください。{真|ま}ん{中|なか}の「{漏電|ろうでん}ブレーカー」は、{上|あ}がっていますか、{下|さ}がっていますか。", en:"It's dark, so watch your step. Is the “rōden breaker” in the middle up, or down?", n:"漏電ブレーカー = the one that trips when electricity leaks. 上がっている = up, on. 下がっている = down, off."},
+    {who:"you", ja:"{下|さ}がっています。", en:"It's down."},
+    {who:"op", ja:"そうしますと、どこかで{電気|でんき}が{漏|も}れている{可能性|かのうせい}があります。{濡|ぬ}れた{手|て}では、{絶対|ぜったい}に{触|さわ}らないでください。", en:"In that case, electricity may be leaking somewhere. Never touch it with wet hands.", n:"絶対に〜ないで = absolutely don't."},
+    {who:"you", ja:"わかりました。まず、{何|なに}をすればいいですか。", en:"Understood. What should I do first?", n:"まず = first of all."},
+    {who:"op", ja:"まず、{小|ちい}さいブレーカーを、{全部|ぜんぶ}「{切|きり}」にしてください。", en:"First, please set all the small breakers to “off”.", n:"On the box, 入 (いり) = on and 切 (きり) = off."},
+    {sfx:"click"}, {sfx:"click"},
+    {who:"you", ja:"はい、{全部|ぜんぶ}{切|き}りました。", en:"OK, they're all off."},
+    {who:"op", ja:"では、{漏電|ろうでん}ブレーカーを{上|あ}げてください。そのあと、{小|ちい}さいブレーカーを、{一|ひと}つずつ{上|あ}げてください。", en:"Now please push the leakage breaker up. After that, push the small ones up one at a time.", n:"一つずつ = one by one."},
+    {sfx:"click"}, {dark:.4}, {say:"Bedroom, on. Bathroom, on. Kitchen…"}, {sfx:"thud"}, {dark:1},
+    {who:"you", ja:"あっ、また{消|き}えました。「{台所|だいどころ}」を{上|あ}げたら、{落|お}ちたんです。", en:"Oh, it went out again. When I pushed up “kitchen”, it tripped.", n:"ブレーカーが落ちる = the breaker trips. 〜たら = when I did."},
+    {who:"op", ja:"それでは、{台所|だいどころ}の{配線|はいせん}か、{台所|だいどころ}で{使|つか}っている{電化製品|でんかせいひん}が{原因|げんいん}ですね。もう{一度|いちど}{同|おな}じようにして、{台所|だいどころ}だけ「{切|きり}」のままにしてください。", en:"Then the cause is the kitchen wiring, or an appliance you use in the kitchen. Please do the same again, but leave only the kitchen off.", n:"〜のままにする = leave it as it is."},
+    {sfx:"click"}, {sfx:"click"}, {dark:0},
+    {who:"you", ja:"つきました！{台所|だいどころ}{以外|いがい}は、{大丈夫|だいじょうぶ}です。", en:"The lights are on! Everything except the kitchen is fine.", n:"以外 = except."},
+    {who:"op", ja:"よかったです。{台所|だいどころ}は、{点検|てんけん}が{終|お}わるまで{使|つか}わないでください。{賃貸|ちんたい}でしたら、{管理会社|かんりがいしゃ}にご{連絡|れんらく}ください。", en:"I'm glad. Please don't use the kitchen circuit until it has been checked. If you're renting, contact the management company.", n:"賃貸 = rented home. 管理会社 = the company that looks after the building."},
+    {choice:[
+      {en:"Ask about the fridge", steps:[
+        {who:"you", ja:"{冷蔵庫|れいぞうこ}も{台所|だいどころ}なんですが、どうしたらいいですか。", en:"The fridge is in the kitchen too. What should I do?"},
+        {who:"op", ja:"プラグを{抜|ぬ}いて、{点検|てんけん}をお{待|ま}ちください。{扉|とびら}は、なるべく{開|あ}けないほうがいいです。", en:"Unplug it and wait for the check. It's best to open the door as little as possible.", n:"なるべく = as much as possible. 〜ないほうがいい = better not to."}]},
+      {en:"Ask what to do if the whole area is dark", steps:[
+        {who:"you", ja:"{近所|きんじょ}も{全部|ぜんぶ}{消|き}えていたら、どうすればいいですか。", en:"If the whole neighborhood is dark, what should I do?"},
+        {who:"op", ja:"{地域|ちいき}の{停電|ていでん}ですので、{復旧|ふっきゅう}をお{待|ま}ちください。ホームページで、{停電|ていでん}の{情報|じょうほう}をご{確認|かくにん}いただけます。", en:"That's an area outage, so please wait for power to be restored. You can check outage information on our website.", n:"停電 = power cut. 復旧 = getting back to normal after a breakdown."}]}
+    ]},
+    {who:"you", ja:"{助|たす}かりました。ありがとうございました。", en:"You really helped me. Thank you very much."},
+    {who:"op", ja:"{何|なに}かございましたら、またご{連絡|れんらく}ください。{失礼|しつれい}いたします。", en:"If anything else comes up, please contact us again. Goodbye."},
+    {sfx:"hangup"}
+  ]
+},
+{
+  id:"water-call", place:"home", start:"phone", icon:"🚰",
+  t:"{水漏|みずも}れで{管理会社|かんりがいしゃ}に{電話|でんわ}する", en:"Phone call: water is leaking",
+  level:"N3", mins:"4 min",
+  intro:"There's a puddle under the kitchen sink and it's growing. You rent, so the first call goes to the management company.",
+  tip:"In a rental, call the 管理会社 or the landlord before any plumber. Find your 止水栓 and 元栓 today, while it's dry. Cheap online ads for emergency plumbers can turn into huge bills: the consumer hotline is 188. If you're pressed into signing something on the spot, you may be able to cancel within eight days (クーリング・オフ).",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, kanri:{name:"Management company", voice:"kanri", via:"phone"} },
+  steps:[
+    {sfx:"water"}, {sfx:"ring"}, {sfx:"pickup"},
+    {who:"kanri", ja:"はい、みなとハウス{管理|かんり}です。", en:"Hello, Minato House Management."},
+    {who:"you", ja:"{二〇一号室|にーまるいちごうしつ}のマリアです。{台所|だいどころ}の{流|なが}しの{下|した}から、{水|みず}が{漏|も}れているんです。", en:"This is Maria in room 201. Water is leaking from under the kitchen sink.", n:"Room number, name, place, problem: say it in that order. 流し = sink. 漏れる = to leak. Zero in room numbers is often read まる."},
+    {who:"kanri", ja:"それは{大変|たいへん}ですね。{水|みず}は、{今|いま}も{出続|でつづ}けていますか。", en:"Oh no, that's trouble. Is the water still coming out now?", n:"〜続ける = keep doing. 出続ける = keep coming out."},
+    {who:"you", ja:"はい、どんどん{出|で}ています。", en:"Yes, more and more.", n:"どんどん = steadily, faster and faster. For a slow drip, say ぽたぽた."},
+    {who:"kanri", ja:"では、{流|なが}しの{下|した}に、「{止水栓|しすいせん}」はありますか。ハンドルか、ねじのようなものです。", en:"Then is there a “shisuisen” under the sink? It looks like a handle or a screw.", n:"止水栓 = shut-off valve. 止 stop, 水 water, 栓 plug."},
+    {setup:1, q:"What happens with the valve?", choice:[
+      {en:"It turns", steps:[
+        {who:"you", ja:"ありました。どちらに{回|まわ}しますか。", en:"Found it. Which way do I turn it?"},
+        {who:"kanri", ja:"{右|みぎ}です。{止|と}まるまで、ゆっくり{回|まわ}してください。", en:"To the right. Turn it slowly until it stops.", n:"Right closes, left opens, as on most taps."},
+        {sfx:"click"}, {who:"you", ja:"{水|みず}が{止|と}まりました！", en:"The water has stopped!"}]},
+      {en:"It's stuck", steps:[
+        {who:"you", ja:"ありましたが、{固|かた}くて{回|まわ}りません。", en:"I found it, but it's stiff and won't turn."},
+        {who:"kanri", ja:"{無理|むり}に{回|まわ}さないでください。{玄関|げんかん}の{外|そと}のメーターボックスに、{元栓|もとせん}があります。そちらを{右|みぎ}に{回|まわ}してください。", en:"Please don't force it. There's a main valve in the meter box outside your front door. Turn that one to the right.", n:"無理に = by force. 元栓 = main valve for the whole apartment."},
+        {sfx:"click"}, {who:"you", ja:"{元栓|もとせん}を{閉|し}めました。{水|みず}が{止|と}まりました。", en:"I closed the main valve. The water has stopped."},
+        {who:"kanri", ja:"{家|いえ}じゅうの{水|みず}が{止|と}まっていますので、しばらくトイレも{使|つか}えません。", en:"All the water in your home is off now, so you can't use the toilet for a while either.", n:"家じゅう = the whole house. じゅう = throughout."}]}
+    ]},
+    {who:"kanri", ja:"よかったです。{床|ゆか}は{濡|ぬ}れていますか。{下|した}の{階|かい}に{漏|も}れると、{大変|たいへん}なので。", en:"Good. Is the floor wet? It would be serious if it leaked to the floor below."},
+    {who:"you", ja:"{少|すこ}し{濡|ぬ}れています。{今|いま}、タオルで{拭|ふ}いています。", en:"It's a little wet. I'm wiping it up with a towel now."},
+    {who:"kanri", ja:"ありがとうございます。{写真|しゃしん}も{撮|と}っておいてください。では、{業者|ぎょうしゃ}を{手配|てはい}しますね。", en:"Thank you. Please take some photos too. I'll arrange a plumber, then.", n:"撮っておく = take them now, for later. 業者 = contractor. 手配する = arrange."},
+    {who:"you", ja:"{修理代|しゅうりだい}は、{私|わたし}が{払|はら}うんですか。", en:"Will I have to pay for the repair?", n:"Ask before the work starts. 〜代 = the charge for something."},
+    {who:"kanri", ja:"{部品|ぶひん}が{古|ふる}くなったのが{原因|げんいん}でしたら、{大家|おおや}さんが{払|はら}います。{使|つか}い{方|かた}が{原因|げんいん}の{場合|ばあい}は、お{客様|きゃくさま}のご{負担|ふたん}になることもあります。", en:"If the cause is an old part, the landlord pays. If the cause is how it was used, the cost may be yours.", n:"原因 = cause. ご負担 = cost you bear."},
+    {choice:[
+      {en:"Ask about a cheap plumber you saw online", steps:[
+        {who:"you", ja:"ネットで{安|やす}い{業者|ぎょうしゃ}を{見|み}つけたんですが、{自分|じぶん}で{頼|たの}んでもいいですか。", en:"I found a cheap company online. May I hire them myself?"},
+        {who:"kanri", ja:"いえ、こちらで{手配|てはい}しますので、お{待|ま}ちください。あとから{高|たか}い{料金|りょうきん}を{請求|せいきゅう}されるトラブルが{多|おお}いんです。", en:"No, we'll arrange it, so please wait. There are a lot of cases where people are charged high fees afterwards.", n:"請求される = be billed."}]},
+      {en:"Ask what to do until they come", steps:[
+        {who:"you", ja:"{業者|ぎょうしゃ}さんが{来|く}るまで、{何|なに}かしておくことはありますか。", en:"Is there anything I should do before the plumber comes?"},
+        {who:"kanri", ja:"{流|なが}しの{下|した}の{物|もの}を、{全部|ぜんぶ}{出|だ}しておいていただけると{助|たす}かります。", en:"It would help if you could take everything out from under the sink.", n:"〜ていただけると助かります = a kind way to ask."}]}
+    ]},
+    {who:"kanri", ja:"{今日|きょう}の{三時|さんじ}から{五時|ごじ}の{間|あいだ}に{伺|うかが}えますが、ご{在宅|ざいたく}ですか。", en:"They can come between three and five today. Will you be at home?", n:"ご在宅 = at home, polite. 伺う = visit, humble."},
+    {who:"you", ja:"はい、{家|いえ}にいます。", en:"Yes, I'll be home."},
+    {who:"kanri", ja:"では、{伺|うかが}う{前|まえ}に、{業者|ぎょうしゃ}からお{電話|でんわ}します。", en:"Then the plumber will call you before coming."},
+    {who:"you", ja:"わかりました。よろしくお{願|ねが}いします。", en:"All right. Thank you."},
+    {sfx:"hangup"}
+  ]
+},
+{
+  id:"net-call", place:"home", start:"phone", icon:"🛜",
+  t:"インターネットの{故障|こしょう}で{電話|でんわ}する", en:"Phone call: the internet is down",
+  level:"N3 to N2", mins:"4 min",
+  intro:"No internet since last night. First a machine answers, then a person. Know your lamp colors.",
+  tip:"Have your customer number (お客様番号) ready and stand near the box while you call. The ONU is the box that turns light from the fiber into internet; the router shares it around the apartment. Lamp names differ by maker. Many companies also take fault reports online, which can be easier than the phone.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, guide:{name:"Recorded voice", voice:"pa", via:"phone"}, op:{name:"Support center", voice:"net", via:"phone"} },
+  steps:[
+    {sfx:"ring"}, {sfx:"pickup"},
+    {who:"guide", ja:"お{電話|でんわ}ありがとうございます。みなと{光|ひかり}です。ご{契約|けいやく}については{一|いち}を、{故障|こしょう}や、つながらない{場合|ばあい}は{二|に}を{押|お}してください。", en:"Thank you for calling Minato Hikari. For your contract, press 1. For faults or connection problems, press 2.", n:"The number comes at the end, so listen for your problem first: 契約 (contract), 料金 (fees), 故障 (fault)."},
+    {q:"Which number do you press?", setup:1, choice:[
+      {en:"Press 2", steps:[{sfx:"beep"}, {sfx:"hold"},
+        {who:"op", ja:"お{待|ま}たせいたしました。サポートセンターでございます。", en:"Thank you for waiting. This is the support center."}]},
+      {en:"Press 1", steps:[{sfx:"beep"}, {sfx:"hold"},
+        {who:"op", ja:"こちらはご{契約|けいやく}の{窓口|まどぐち}ですが、{故障|こしょう}のお{問|と}い{合|あ}わせでしょうか。{担当|たんとう}におつなぎいたします。", en:"This is the contracts desk. Are you calling about a fault? I'll connect you to the right person.", n:"担当 = the person in charge. おつなぎする = connect your call. No harm done."},
+        {sfx:"hold"}]}
+    ]},
+    {who:"you", ja:"{昨日|きのう}の{夜|よる}から、インターネットがつながらないんですが。", en:"The internet hasn't been working since last night…", n:"つながらない = won't connect. んですが leaves room for them to help."},
+    {who:"op", ja:"ご{不便|ふべん}をおかけして、{申|もう}し{訳|わけ}ございません。ご{契約者様|けいやくしゃさま}のお{名前|なまえ}と、お{客様番号|きゃくさまばんごう}をお{願|ねが}いいたします。", en:"I'm very sorry for the trouble. May I have the account holder's name and your customer number?", n:"契約者 = the person whose name is on the contract."},
+    {who:"you", ja:"マリアです。お{客様番号|きゃくさまばんごう}は、どこに{書|か}いてありますか。", en:"It's Maria. Where is the customer number written?"},
+    {who:"op", ja:"{契約|けいやく}の{書類|しょるい}に{書|か}いてございます。お{電話番号|でんわばんごう}でも、お{調|しら}べできますよ。", en:"It's on your contract papers. I can also look it up by phone number."},
+    {who:"you", ja:"じゃあ、この{電話番号|でんわばんごう}でお{願|ねが}いします。", en:"Then this phone number, please."},
+    {who:"op", ja:"{確認|かくにん}できました。{壁|かべ}の{近|ちか}くに、ランプがついた{箱|はこ}はありますか。「ONU」と{書|か}いてあります。", en:"I've found you. Is there a box with lamps near the wall? It says “ONU” on it."},
+    {who:"you", ja:"はい、あります。ランプが{四|よっ}つ{並|なら}んでいます。", en:"Yes, there is. It has four lamps in a row."},
+    {who:"op", ja:"「{光回線|ひかりかいせん}」というランプは、{何色|なにいろ}ですか。", en:"What color is the lamp marked “hikari kaisen”?", n:"光回線 = fiber line. 何色 is なにいろ."},
+    {setup:1, q:"What do you see?", choice:[
+      {en:"It's green", steps:[
+        {who:"you", ja:"{緑|みどり}です。ほかのランプも、{全部|ぜんぶ}ついています。", en:"Green. All the other lamps are on too."}, {set:"green"}]},
+      {en:"It's off", steps:[
+        {who:"you", ja:"{光回線|ひかりかいせん}のランプだけ、{消|き}えています。", en:"Only the fiber line lamp is off."}]}
+    ]},
+    {who:"op", ja:"では、{一度|いちど}、{電源|でんげん}を{入|い}れ{直|なお}してみましょう。ONUとルーターのプラグを、{両方|りょうほう}{抜|ぬ}いてください。", en:"Let's try turning the power off and on again. Please pull out both plugs, the ONU and the router.", n:"〜直す = do again. 電源を入れ直す = restart."},
+    {sfx:"click"}, {who:"you", ja:"はい、{抜|ぬ}きました。", en:"OK, they're out."},
+    {who:"op", ja:"{少|すこ}し{待|ま}ってから、{先|さき}にONUを、そのあとでルーターをつないでください。", en:"Wait a little, then plug in the ONU first, and the router after that.", n:"先に A、そのあとで B = A first, then B."},
+    {sfx:"click"}, {sfx:"click"}, {wait:900},
+    {if:"green", steps:[
+      {sfx:"beep"},
+      {who:"you", ja:"あ、つながりました！", en:"Oh, it's working!"},
+      {who:"op", ja:"よかったです。{何度|なんど}も{同|おな}じことが{起|お}きるようでしたら、ルーターの{買|か}い{替|か}えもご{検討|けんとう}ください。", en:"I'm glad. If the same thing keeps happening, please consider replacing the router.", n:"買い替え = buying a new one to replace the old. 検討する = consider."}]},
+    {unless:"green", steps:[
+      {who:"you", ja:"やっぱり、ランプがつきません。", en:"The lamp still won't come on.", n:"やっぱり = as I feared."},
+      {who:"op", ja:"{光|ひかり}が{届|とど}いていないようですね。{係|かかり}の{者|もの}が{伺|うかが}って、{点検|てんけん}いたします。{一番|いちばん}{早|はや}くて、あさってですが、{午前|ごぜん}と{午後|ごご}、どちらがよろしいですか。", en:"It seems the light isn't reaching you. One of our staff will visit and check it. The earliest is the day after tomorrow. Morning or afternoon?", n:"届く = reach. 係の者 = our person in charge, humble. 一番早くて = at the earliest."},
+      {choice:[
+        {en:"Morning", steps:[{who:"you", ja:"{午前|ごぜん}でお{願|ねが}いします。", en:"The morning, please."}]},
+        {en:"Afternoon", steps:[{who:"you", ja:"{午後|ごご}でお{願|ねが}いします。", en:"The afternoon, please."}]}]},
+      {who:"you", ja:"{点検|てんけん}に、お{金|かね}はかかりますか。", en:"Does the check cost anything?"},
+      {who:"op", ja:"{設備|せつび}の{故障|こしょう}でしたら、{無料|むりょう}です。ケーブルを{切|き}ってしまった{場合|ばあい}などは、{有料|ゆうりょう}になることがあります。", en:"If our equipment is at fault, it's free. If, for example, the cable was cut by accident, there may be a charge.", n:"無料 = free, 有料 = charged. The 有 and 無 pair: have and have not."}]},
+    {who:"you", ja:"わかりました。ありがとうございました。", en:"I understand. Thank you very much."},
+    {who:"op", ja:"お{電話|でんわ}ありがとうございました。{失礼|しつれい}いたします。", en:"Thank you for calling. Goodbye."},
+    {sfx:"hangup"}
+  ]
+},
+/* ---------- the ski trip with Kenta ---------- */
+{
+  id:"hotel-call", place:"home", start:"phone", icon:"🏨",
+  t:"{電話|でんわ}でホテルを{予約|よやく}する", en:"Trip 1: phone and book the hotel",
+  level:"N4 lines, N3 listening", mins:"4 min",
+  intro:"You and Kenta are going to the snow. Book two rooms at Hotel Shirakaba. What you choose here is waiting for you at the front desk.",
+  tip:"一泊二食付き means one night with dinner and breakfast, 素泊まり means room only. Ask about the cancellation fee (キャンセル料) before you hang up. Prices are made up. Reading a date aloud: 十五日 is じゅうごにち, but 一日 to 十日 have their own readings.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, hotel:{name:"Hotel Shirakaba", voice:"hotel", via:"phone"} },
+  steps:[
+    {sfx:"ring"}, {sfx:"pickup"},
+    {who:"hotel", ja:"お{電話|でんわ}ありがとうございます。ホテル{白樺|しらかば}でございます。", en:"Thank you for calling. This is Hotel Shirakaba.", n:"白樺 = white birch."},
+    {who:"you", ja:"{宿泊|しゅくはく}の{予約|よやく}をお{願|ねが}いしたいんですが。", en:"I'd like to book a stay, please.", n:"宿泊 = staying overnight."},
+    {who:"hotel", ja:"かしこまりました。お{日|ひ}にちと、ご{人数|にんずう}をお{願|ねが}いいたします。", en:"Certainly. What date, and for how many people?"},
+    {who:"you", ja:"{来月|らいげつ}の{十五日|じゅうごにち}から{一泊|いっぱく}、{大人|おとな}{二人|ふたり}です。", en:"One night from the 15th of next month, two adults.", n:"一泊 いっぱく, 二泊 にはく, 三泊 さんぱく."},
+    {who:"hotel", ja:"お{部屋|へや}は、ご{一緒|いっしょ}でよろしいでしょうか。", en:"Would you like to share a room?"},
+    {who:"you", ja:"いえ、{友達|ともだち}なので、{一部屋|ひとへや}ずつお{願|ねが}いします。", en:"No, we're friends, so one room each, please.", n:"〜ずつ = each."},
+    {who:"hotel", ja:"では、{二部屋|ふたへや}ですね。{和室|わしつ}と{洋室|ようしつ}がございますが、どちらになさいますか。", en:"Two rooms, then. We have Japanese-style and Western-style rooms. Which would you like?", n:"和室 = tatami and futon. 洋室 = beds."},
+    {setup:1, q:"Which rooms?", choice:[
+      {en:"Tatami rooms", steps:[
+        {who:"you", ja:"{和室|わしつ}をお{願|ねが}いします。{布団|ふとん}で{寝|ね}てみたいので。", en:"Japanese-style, please. I'd like to try sleeping on a futon."}, {set:"tatami"}]},
+      {en:"Rooms with beds", steps:[
+        {who:"you", ja:"{洋室|ようしつ}をお{願|ねが}いします。ベッドのほうが{楽|らく}なので。", en:"Western-style, please. Beds are easier for me."}]}
+    ]},
+    {who:"hotel", ja:"かしこまりました。お{食事|しょくじ}は、{二食付|にしょくつ}きと、{朝食|ちょうしょく}のみがございます。", en:"Certainly. For meals, we have two meals included, or breakfast only.", n:"のみ = only, formal だけ."},
+    {setup:1, q:"Which meals?", choice:[
+      {en:"Dinner and breakfast", steps:[
+        {who:"you", ja:"{二食付|にしょくつ}きでお{願|ねが}いします。あの、えびアレルギーがあるんですが。", en:"With both meals, please. Um, I have a shrimp allergy."},
+        {who:"hotel", ja:"かしこまりました。えびを{使|つか}わないお{料理|りょうり}をご{用意|ようい}いたします。お{一人様|ひとりさま}、{一万四千円|いちまんよんせんえん}でございます。", en:"Understood. We'll prepare dishes without shrimp. That's 14,000 yen per person."}, {set:"dinner"}]},
+      {en:"Breakfast only", steps:[
+        {who:"you", ja:"{朝食|ちょうしょく}だけでお{願|ねが}いします。{夜|よる}は{外|そと}で{食|た}べます。", en:"Just breakfast, please. We'll eat out at night."},
+        {who:"hotel", ja:"かしこまりました。お{一人様|ひとりさま}、{九千円|きゅうせんえん}でございます。", en:"Certainly. That's 9,000 yen per person."}]}
+    ]},
+    {choice:[
+      {en:"Ask about parking", steps:[
+        {who:"you", ja:"{車|くるま}で{行|い}くんですが、{駐車場|ちゅうしゃじょう}はありますか。", en:"We're coming by car. Do you have parking?"},
+        {who:"hotel", ja:"はい、{無料|むりょう}でございます。{雪道|ゆきみち}になりますので、{冬用|ふゆよう}タイヤでお{越|こ}しください。", en:"Yes, it's free. The roads will be snowy, so please come with winter tires.", n:"お越しください = please come, respectful."}]},
+      {en:"Ask about a big bath", steps:[
+        {who:"you", ja:"{大|おお}きいお{風呂|ふろ}はありますか。", en:"Do you have a large bath?"},
+        {who:"hotel", ja:"{館内|かんない}にはございませんが、{隣|となり}に{日帰|ひがえ}り{温泉|おんせん}がございます。ご{宿泊|しゅくはく}のお{客様|きゃくさま}は、{割引|わりびき}になります。", en:"Not in the building, but there's a day-use hot spring next door. Our guests get a discount.", n:"館内 = in the building. 日帰り温泉 = a hot spring you visit without staying."}]}
+    ]},
+    {who:"you", ja:"キャンセルは、いつまで{無料|むりょう}ですか。", en:"Until when can I cancel for free?"},
+    {who:"hotel", ja:"{三日前|みっかまえ}まででございます。{二日前|ふつかまえ}からは、キャンセル{料|りょう}をいただいております。", en:"Up to three days before. From two days before, we charge a cancellation fee."},
+    {who:"hotel", ja:"では、お{名前|なまえ}と、ご{到着|とうちゃく}のお{時間|じかん}をお{願|ねが}いいたします。チェックインは、{十五時|じゅうごじ}からでございます。", en:"May I have your name and arrival time? Check-in starts at 15:00.", n:"ご到着 = your arrival."},
+    {who:"you", ja:"マリアです。{五時|ごじ}ごろ{着|つ}く{予定|よてい}です。", en:"It's Maria. We plan to arrive around five.", n:"〜予定です = the plan is."},
+    {who:"hotel", ja:"マリア{様|さま}、{十七時|じゅうしちじ}ごろですね。{遅|おく}れる{場合|ばあい}は、お{電話|でんわ}ください。", en:"Maria, around 17:00. If you're going to be late, please call us."},
+    {who:"you", ja:"はい。よろしくお{願|ねが}いします。{失礼|しつれい}します。", en:"I will. Thank you. Goodbye."},
+    {who:"hotel", ja:"お{待|ま}ちしております。{失礼|しつれい}いたします。", en:"We look forward to seeing you. Goodbye."},
+    {sfx:"hangup"}
+  ]
+},
+{
+  id:"trip-drive", place:"trip", start:"tripDoor", icon:"🚙", arrive:"gonDoor",
+  t:"ケンタの{車|くるま}で{雪山|ゆきやま}へ", en:"Trip 2: talk in the car with Kenta",
+  level:"N4 to N3, casual speech", mins:"3 to 8 min",
+  intro:"Two and a half hours in the passenger seat. Pick any topic, in any order. When you've had enough, the mountain appears.",
+  tip:"Offering to share gas and tolls is good manners, and a first いいよ is often just politeness, so offer twice. 割り勘 = splitting the bill. This is casual speech, for friends.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, kenta:{name:"Kenta", voice:"kenta", npc:"kenta"} },
+  steps:[
+    {put:"kenta", to:"drvKen"}, {put:"you", to:"drvYou"}, {grip:"kenta"}, {sfx:"thud"},
+    {who:"kenta", ja:"おはよう！{荷物|にもつ}、{全部|ぜんぶ}{乗|の}った？", en:"Morning! Is all your stuff in?"},
+    {who:"you", ja:"うん、{乗|の}った。{運転|うんてん}してくれて、ありがとうね。", en:"Yep, it's in. Thanks for driving.", n:"〜てくれて、ありがとう = thanks for doing that for me."},
+    {who:"kenta", ja:"いいの、いいの。シートベルトした？じゃあ、{出発|しゅっぱつ}！", en:"No problem at all. Seat belt on? Right, off we go!", n:"Belts are required for every seat, front and back."},
+    {who:"you", ja:"{山|やま}まで、どのぐらいかかる？", en:"How long does it take to the mountain?"},
+    {who:"kenta", ja:"{高速|こうそく}で{二時間半|にじかんはん}ぐらいかな。{途中|とちゅう}で{休憩|きゅうけい}しよう。", en:"About two and a half hours on the expressway, I think. Let's take a break on the way.", n:"高速 = short for 高速道路. 途中で = on the way."},
+    {q:"What do you talk about?", hub:[
+      {en:"Music", steps:[
+        {who:"you", ja:"{何|なに}か{音楽|おんがく}かけてもいい？", en:"Can I put some music on?", n:"音楽をかける = play music."},
+        {who:"kenta", ja:"どうぞ。{助手席|じょしゅせき}の{人|ひと}がDJだからね。", en:"Go ahead. Whoever's in the passenger seat is the DJ.", n:"助手席 = passenger seat, literally the assistant's seat."},
+        {who:"you", ja:"じゃあ、{日本|にほん}の{冬|ふゆ}の{歌|うた}、{教|おし}えて。", en:"Then teach me a Japanese winter song."},
+        {who:"kenta", ja:"{冬|ふゆ}といえば、やっぱり{失恋|しつれん}ソングだね。", en:"Winter means heartbreak songs, of course.", n:"A といえば B = speaking of A, B. 失恋 = lost love."},
+        {who:"you", ja:"なんで{冬|ふゆ}は、みんなふられるの？", en:"Why does everybody get dumped in winter?", n:"ふられる = be dumped."},
+        {who:"kenta", ja:"{寒|さむ}いほうが、{歌詞|かし}が{心|こころ}にしみるんだよ。", en:"The lyrics sink into your heart better when it's cold.", n:"心にしみる = sink into your heart."}]},
+      {en:"Getting a license", steps:[
+        {who:"you", ja:"ケンタは、いつ{免許|めんきょ}{取|と}ったの？", en:"When did you get your license?"},
+        {who:"kenta", ja:"{大学|だいがく}の{夏休|なつやす}み。{合宿|がっしゅく}で、{二週間|にしゅうかん}、{毎日|まいにち}{運転|うんてん}したよ。", en:"In the summer break at university. I went to a driving camp and drove every day for two weeks.", n:"合宿免許 = you stay at a driving school until you're done. Often cheaper than going from home."},
+        {who:"you", ja:"{泊|と}まりで？{楽|たの}しそう！", en:"You stayed there? Sounds fun!"},
+        {who:"kenta", ja:"{夜|よる}は{何|なに}もすることがなくてさ、みんなで{花火|はなび}したよ。", en:"There was nothing to do at night, so we all did fireworks.", n:"〜てさ = and, you know. Casual filler."},
+        {who:"you", ja:"{私|わたし}も、{国|くに}の{免許|めんきょ}を{日本|にほん}のに{切|き}り{替|か}えたいんだ。", en:"I want to switch my license from home to a Japanese one, too.", n:"切り替える = switch. The process is called 外免切替 (がいめんきりかえ)."},
+        {who:"kenta", ja:"{早|はや}めに{予約|よやく}したほうがいいよ。{混|こ}んでるらしいから。", en:"You'd better book early. I hear it's crowded.", n:"らしい = I hear."}]},
+      {en:"You need the toilet", steps:[
+        {who:"you", ja:"ごめん、トイレに{行|い}きたくなってきた…。", en:"Sorry, I'm starting to need the toilet…", n:"〜くなってきた = starting to."},
+        {who:"kenta", ja:"{大丈夫|だいじょうぶ}。{次|つぎ}のサービスエリアまで、あと{五|ご}キロだから。", en:"It's OK. Only five kilometers to the next service area.", n:"サービスエリア (SA) = big expressway rest stop."},
+        {who:"you", ja:"{五|ご}キロか…。{頑張|がんば}る。", en:"Five kilometers… I'll hold on."},
+        {who:"kenta", ja:"ついでに、{何|なに}か{食|た}べよう。あそこの{肉|にく}まん、{有名|ゆうめい}なんだ。", en:"Let's eat something while we're there. Their pork buns are famous.", n:"ついでに = while we're at it."},
+        {who:"you", ja:"いいね。でも、トイレが{先|さき}ね！", en:"Nice. But toilet first!"}]},
+      {en:"Sharing the costs", steps:[
+        {who:"you", ja:"ガソリン{代|だい}と{高速代|こうそくだい}、{半分|はんぶん}{払|はら}うよ。", en:"I'll pay half the gas and tolls."},
+        {who:"kenta", ja:"いいよ、いいよ。{気|き}にしないで。", en:"No, no. Don't worry about it."},
+        {who:"you", ja:"だめだめ。ちゃんと{割|わ}り{勘|かん}にしよう。", en:"No way. Let's split it properly.", n:"割り勘 = splitting the bill. ちゃんと = properly."},
+        {who:"kenta", ja:"じゃあ、{高速代|こうそくだい}だけもらおうかな。ありがとう。", en:"Then maybe I'll just take the toll money. Thanks."},
+        {who:"you", ja:"{帰|かえ}りのコーヒーも、{私|わたし}がおごるね。", en:"And the coffee on the way back is on me.", n:"おごる = treat someone."}]},
+      {en:"Driving on snow", steps:[
+        {who:"you", ja:"{雪道|ゆきみち}の{運転|うんてん}、{怖|こわ}くない？", en:"Isn't it scary, driving on snow?"},
+        {who:"kenta", ja:"ゆっくり{走|はし}れば{大丈夫|だいじょうぶ}。{急|きゅう}ブレーキだけは、{絶対|ぜったい}だめ。", en:"It's fine if you go slowly. The one thing you never do is brake hard.", n:"急〜 = sudden. 急ブレーキ, 急ハンドル."},
+        {who:"you", ja:"タイヤは、{冬用|ふゆよう}？", en:"Are these winter tires?"},
+        {who:"kenta", ja:"もちろん。{先週|せんしゅう}、{替|か}えたばっかり。", en:"Of course. I changed them just last week.", n:"〜たばっかり = just did. ばかり, said casually."}]},
+      {en:"You're sleepy", steps:[
+        {who:"you", ja:"ちょっと{眠|ねむ}くなってきた。{寝|ね}てもいい？", en:"I'm getting a bit sleepy. Can I nap?"},
+        {who:"kenta", ja:"えー、{助手席|じょしゅせき}で{寝|ね}るの？", en:"What, you're going to sleep in the passenger seat?"},
+        {who:"you", ja:"{五分|ごふん}だけ！", en:"Only five minutes!"},
+        {who:"kenta", ja:"いいよ。その{代|か}わり、{起|お}きたら{面白|おもしろ}い{話|はなし}してね。", en:"Fine. But in return, tell me a funny story when you wake up.", n:"その代わり = in return."}]}
+    ], out:{en:"Look, the mountain!", steps:[
+        {who:"you", ja:"あ、{見|み}て！{雪山|ゆきやま}が{見|み}えてきた！", en:"Oh, look! I can see the snowy mountain!", n:"見えてきた = has come into view."},
+        {who:"kenta", ja:"おお、{真|ま}っ{白|しろ}！もうすぐ{着|つ}くよ。", en:"Wow, pure white! We're nearly there."},
+        {who:"you", ja:"{運転|うんてん}、お{疲|つか}れさま！", en:"Thanks for all the driving!", n:"The set phrase when someone has finished driving you."}]}}
+  ]
+},
+{
+  id:"trip-gondola", place:"gondola", start:"gonDoor", icon:"🚡",
+  t:"ゴンドラの{中|なか}でしゃべる", en:"Trip 3: talk in the gondola",
+  level:"N4 to N3, casual speech", mins:"3 to 7 min",
+  intro:"Ten minutes in a small glass box, high above the trees. Good for talking. Less good if you hate heights.",
+  tip:"大丈夫です can mean yes or no, so watch the face and the hands. 結構です works the same way. A clear answer is はい、お願いします or いえ、いりません.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, kenta:{name:"Kenta", voice:"kenta", npc:"kenta"} },
+  steps:[
+    {put:"kenta", to:"gonKen"}, {put:"you", to:"gonYou"}, {sfx:"thud"},
+    {who:"kenta", ja:"{上|うえ}まで、{十分|じゅっぷん}ぐらいだって。", en:"They say it's about ten minutes to the top.", n:"〜だって = I heard, it says."},
+    {who:"you", ja:"うわあ、{高|たか}い…。もう{車|くるま}があんなに{小|ちい}さい。", en:"Wow, it's high… The cars look so small already."},
+    {q:"What do you talk about?", hub:[
+      {en:"You're scared of heights", steps:[
+        {who:"you", ja:"{実|じつ}は、{高|たか}い{所|ところ}がちょっと{苦手|にがて}なんだ。", en:"Actually, I'm not great with heights.", n:"苦手 = not good with. Softer than 嫌い."},
+        {who:"kenta", ja:"え、{先|さき}に{言|い}ってよ！{大丈夫|だいじょうぶ}？", en:"What, tell me that earlier! Are you OK?"},
+        {who:"you", ja:"しゃべってれば{平気|へいき}。{何|なに}か{話|はな}して！", en:"I'm fine as long as we keep talking. Say something!", n:"平気 = fine, not bothered."},
+        {who:"kenta", ja:"じゃあ、しりとりしよう。「ゆき」！", en:"OK, let's play shiritori. “Yuki”!", n:"しりとり = each word starts with the last sound of the one before. End on ん and you lose."},
+        {who:"you", ja:"「き」…「きのこ」！", en:"“Ki”… “kinoko”!"},
+        {who:"kenta", ja:"「こわい」！", en:"“Kowai”!", n:"Normally only nouns count. He's teasing."},
+        {who:"you", ja:"やめて！", en:"Stop it!"}]},
+      {en:"Skiing or snowboarding", steps:[
+        {who:"you", ja:"ケンタは、スキーとスノボ、どっち{派|は}？", en:"Are you a ski person or a snowboard person?", n:"どっち派 = which camp are you in? Works for cats and dogs, coffee and tea."},
+        {who:"kenta", ja:"スノボ。でも、{最初|さいしょ}の{三日|みっか}は、{転|ころ}んでばっかりだった。", en:"Snowboard. But the first three days I did nothing but fall.", n:"〜てばっかり = nothing but."},
+        {who:"you", ja:"{私|わたし}は{初|はじ}めてだから、スキーにした。", en:"It's my first time, so I went with skis."},
+        {who:"kenta", ja:"じゃあ、{初級|しょきゅう}コースから{行|い}こう。{止|と}まり{方|かた}だけ、{先|さき}に{覚|おぼ}えてね。", en:"Then let's start on the beginner slope. Just learn how to stop first.", n:"初級 = beginner, 中級 = intermediate, 上級 = advanced."},
+        {who:"you", ja:"{止|と}まれなかったら、どうするの？", en:"What do I do if I can't stop?"},
+        {who:"kenta", ja:"{自分|じぶん}で{転|ころ}ぶ。それが{一番|いちばん}{安全|あんぜん}。", en:"Fall over on purpose. That's the safest."}]},
+      {en:"His job", steps:[
+        {who:"you", ja:"{新|あたら}しい{仕事|しごと}、どう？", en:"How's the new job?"},
+        {who:"kenta", ja:"{仕事|しごと}は{好|す}きなんだけど、{会議|かいぎ}が{長|なが}くてさ。", en:"I like the work, but the meetings are so long."},
+        {who:"you", ja:"{何|なに}を{話|はな}すの？", en:"What do you talk about?"},
+        {who:"kenta", ja:"{次|つぎ}の{会議|かいぎ}の{日|ひ}を{決|き}める。", en:"We decide the date of the next meeting."},
+        {who:"you", ja:"それ、{本当|ほんとう}に{必要|ひつよう}？", en:"Is that really necessary?"},
+        {who:"kenta", ja:"{誰|だれ}も{言|い}えないんだよ、それが。", en:"That's the thing nobody can say.", n:"それが at the end = that's exactly the problem."}]},
+      {en:"Surprises in Japan", steps:[
+        {who:"kenta", ja:"{日本|にほん}に{来|き}て、{一番|いちばん}びっくりしたことって、{何|なに}？", en:"What surprised you most when you came to Japan?"},
+        {who:"you", ja:"{財布|さいふ}を{落|お}としたのに、{戻|もど}ってきたこと。", en:"I dropped my wallet, and it came back.", n:"のに = even though."},
+        {who:"kenta", ja:"おお、{中身|なかみ}も？", en:"Oh, with everything in it?"},
+        {who:"you", ja:"{全部|ぜんぶ}そのまま。{交番|こうばん}の{人|ひと}も、すごく{親切|しんせつ}だった。", en:"Everything, just as it was. The officer was really kind, too."},
+        {who:"kenta", ja:"じゃあ、{困|こま}ったことは？", en:"And something that gave you trouble?"},
+        {who:"you", ja:"「{大丈夫|だいじょうぶ}です」が、「はい」なのか「いいえ」なのか、わからない！", en:"I can't tell if “daijōbu desu” means yes or no!", n:"〜のか〜のか = whether A or B."},
+        {who:"kenta", ja:"ごめん、{日本人|にほんじん}も、ときどきわからない。", en:"Sorry, Japanese people don't always know either."}]},
+      {en:"A photo for your family", steps:[
+        {who:"you", ja:"こういう{景色|けしき}、{国|くに}の{家族|かぞく}にも{見|み}せたいなあ。", en:"I'd love to show a view like this to my family back home."},
+        {who:"kenta", ja:"じゃあ、{写真|しゃしん}{撮|と}って{送|おく}ろうよ。はい、チーズ！", en:"Then let's take a photo and send it. Say cheese!"},
+        {who:"you", ja:"ちゃんと、{山|やま}も{入|い}れてね。", en:"Make sure you get the mountain in too."},
+        {who:"kenta", ja:"あ、{指|ゆび}が{入|はい}った。", en:"Oh, my finger's in it.", n:"入れる = put in. 入る = be in, go in. A classic pair."},
+        {who:"you", ja:"もう{一回|いっかい}！", en:"One more time!"}]}
+    ], out:{en:"You're almost at the top", steps:[
+        {who:"kenta", ja:"そろそろ{着|つ}くよ。{忘|わす}れ{物|もの}ない？", en:"We're almost there. Got everything?", n:"忘れ物 = something left behind."},
+        {who:"you", ja:"{手袋|てぶくろ}、{帽子|ぼうし}、スマホ。うん、{全部|ぜんぶ}ある。", en:"Gloves, hat, phone. Yep, all here."},
+        {who:"kenta", ja:"{降|お}りるとき、{足元|あしもと}に{気|き}をつけて。", en:"Watch your step when you get off."},
+        {who:"you", ja:"じゃあ、お{先|さき}にどうぞ。", en:"After you, then."},
+        {who:"kenta", ja:"{怖|こわ}いだけでしょ！", en:"You're just scared!"}]}}
+  ]
+},
+{
+  id:"hotel-in", place:"hotel", start:"hotDoor", icon:"🛎️",
+  t:"ホテルにチェックインする", en:"Trip 4: check in at the hotel",
+  level:"N4 lines, N3 listening", mins:"4 min",
+  intro:"Tired legs, wet gloves, one front desk. If you made the phone booking, they remember which rooms and meals you asked for.",
+  tip:"By law, foreign guests with no address in Japan show their passport and the hotel keeps a copy. If you live in Japan, you write your Japanese address. Some hotels ask anyway: 日本に住所があります is the sentence you need.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, hotel:{name:"Front desk", voice:"hotel", npc:"hotel"} },
+  steps:[
+    {sfx:"door"}, {go:"you", to:"hotDesk"},
+    {who:"hotel", ja:"いらっしゃいませ。ようこそお{越|こ}しくださいました。", en:"Welcome. Thank you for coming.", act:"bow", n:"お越しくださる = come, respectful."},
+    {who:"you", ja:"{予約|よやく}しているマリアです。", en:"I have a reservation. My name is Maria.", n:"予約している + name. That's all you need."},
+    {who:"hotel", ja:"マリア{様|さま}、お{待|ま}ちしておりました。こちらに、お{名前|なまえ}と、ご{住所|じゅうしょ}と、お{電話番号|でんわばんごう}をお{願|ねが}いいたします。", en:"We've been expecting you. Please write your name, address and phone number here."},
+    {prop:"form", at:"hotTop"},
+    {who:"you", ja:"{日本|にほん}の{住所|じゅうしょ}でいいですか。", en:"Is my Japanese address all right?"},
+    {who:"hotel", ja:"はい、{結構|けっこう}です。{海外|かいがい}にお{住|す}まいの{方|かた}には、パスポートをお{願|ねが}いしております。", en:"Yes, that's fine. We ask guests who live overseas for their passport.", n:"Here 結構です means “that's fine”. As an answer to an offer, it means “no, thank you”."},
+    {wait:900}, {who:"you", ja:"{書|か}きました。これでいいですか。", en:"I've filled it in. Is this all right?"},
+    {prop:"form", at:"gone"},
+    {if:"hotel-call.tatami", steps:[{who:"hotel", ja:"ありがとうございます。{和室|わしつ}を{二部屋|ふたへや}、ご{用意|ようい}しております。お{布団|ふとん}は、{夜|よる}、{係|かかり}の{者|もの}が{敷|し}きに{伺|うかが}います。", en:"Thank you. We have two Japanese-style rooms ready. Our staff will come to lay out the futon in the evening.", n:"布団を敷く = lay out a futon."}]},
+    {unless:"hotel-call.tatami", steps:[{who:"hotel", ja:"ありがとうございます。{洋室|ようしつ}を{二部屋|ふたへや}、ご{用意|ようい}しております。", en:"Thank you. We have two Western-style rooms ready."}]},
+    {if:"hotel-call.dinner", steps:[
+      {who:"hotel", ja:"ご{夕食|ゆうしょく}は、{十八時|じゅうはちじ}と{十九時半|じゅうくじはん}、どちらになさいますか。えびは{使|つか}わないよう、{料理長|りょうりちょう}に{伝|つた}えてあります。", en:"Would you like dinner at 18:00 or 19:30? We've told the chef not to use shrimp.", n:"料理長 = head chef. 伝えてある = it has been passed on."},
+      {choice:[
+        {en:"Six o'clock", steps:[{who:"you", ja:"{六時|ろくじ}でお{願|ねが}いします。お{腹|なか}がすきました。", en:"Six, please. I'm hungry."}]},
+        {en:"Seven thirty", steps:[{who:"you", ja:"{七時半|しちじはん}でお{願|ねが}いします。{先|さき}に{温泉|おんせん}に{行|い}きたいので。", en:"Seven thirty, please. We want to go to the hot spring first."}]}]}]},
+    {who:"hotel", ja:"ご{朝食|ちょうしょく}は、{七時|しちじ}から{九時|くじ}まで、{一階|いっかい}のレストランでございます。", en:"Breakfast is from seven to nine in the restaurant on the first floor.", n:"一階 is the ground floor in Japan."},
+    {choice:[
+      {en:"Ask about drying your ski clothes", steps:[
+        {who:"you", ja:"スキーウェアを{乾|かわ}かす{所|ところ}はありますか。", en:"Is there somewhere to dry our ski clothes?", n:"乾かす = dry something. 乾く = get dry."},
+        {who:"hotel", ja:"{一階|いっかい}に、{乾燥室|かんそうしつ}がございます。{朝|あさ}までには{乾|かわ}きますよ。", en:"There's a drying room on the first floor. They'll be dry by morning.", act:"point"}]},
+      {en:"Ask them to keep your bags tomorrow", steps:[
+        {who:"you", ja:"{明日|あした}、チェックアウトのあと、{荷物|にもつ}を{預|あず}かってもらえますか。", en:"Could you keep our bags after we check out tomorrow?", n:"預かる = look after something for someone. 預ける = leave it with them."},
+        {who:"hotel", ja:"もちろんです。お{帰|かえ}りまで、こちらでお{預|あず}かりいたします。", en:"Of course. We'll keep them here until you leave.", act:"nod"}]}
+    ]},
+    {who:"you", ja:"{隣|となり}に{温泉|おんせん}があると{聞|き}いたんですが。", en:"I heard there's a hot spring next door."},
+    {who:"hotel", ja:"はい、「{雪|ゆき}の{湯|ゆ}」でございます。こちらの{割引券|わりびきけん}をお{使|つか}いください。", en:"Yes, it's called Yuki no Yu. Please use this discount ticket.", n:"湯 = hot water, and the sign for a bath. 割引券 = discount ticket."},
+    {prop:"slip", at:"you"},
+    {who:"hotel", ja:"では、お{部屋|へや}は{三階|さんがい}、{三〇五号室|さんまるごごうしつ}と{三〇六号室|さんまるろくごうしつ}です。こちらが{鍵|かぎ}でございます。", en:"Your rooms are on the third floor, 305 and 306. Here are your keys."},
+    {prop:"slip", at:"gone"}, {prop:"key", at:"you"},
+    {q:"How is the room?", setup:1, choice:[
+      {en:"The heater won't come on", steps:[
+        {go:"you", to:"hotDoor"}, {say:"Ten minutes later. The room is freezing."}, {go:"you", to:"hotDesk"},
+        {who:"you", ja:"すみません、{部屋|へや}の{暖房|だんぼう}がつかないんですが。", en:"Excuse me, the heating in my room won't come on.", n:"暖房 = heating, 冷房 = cooling. つかない = doesn't come on."},
+        {who:"hotel", ja:"{申|もう}し{訳|わけ}ございません。すぐに{確認|かくにん}いたします。{別|べつ}のお{部屋|へや}に{替|か}えることもできますが、いかがなさいますか。", en:"I'm very sorry. We'll check it right away. We could also move you to another room. What would you like to do?", act:"bow"},
+        {choice:[
+          {en:"Change rooms", steps:[{who:"you", ja:"{部屋|へや}を{替|か}えていただけますか。", en:"Could you change my room, please?"}]},
+          {en:"Have it checked", steps:[{who:"you", ja:"じゃあ、{見|み}てもらえますか。{温泉|おんせん}に{行|い}っているので。", en:"Could you have a look, then? I'll be at the hot spring."}]}]},
+        {who:"hotel", ja:"かしこまりました。ご{迷惑|めいわく}をおかけいたします。", en:"Certainly. I'm sorry for the trouble.", act:"bow"}]},
+      {en:"The room is perfect", steps:[
+        {who:"you", ja:"ありがとうございます。お{世話|せわ}になります。", en:"Thank you. We're in your care.", n:"お世話になります = a warm thing to say when you arrive somewhere to stay."},
+        {who:"hotel", ja:"ごゆっくりお{過|す}ごしください。", en:"Please enjoy your stay.", act:"bow"}]}
+    ]},
+    {prop:"key", at:"gone"}, {go:"you", to:"hotDoor"}
+  ]
+},
+{
+  id:"onsen", place:"onsen", start:"onsDoor", icon:"♨️",
+  t:"{初|はじ}めて{温泉|おんせん}に{入|はい}る", en:"Trip 5: your first onsen",
+  level:"N4 to N3", mins:"6 min",
+  intro:"Everyone else seems to know the rules. Kenta helps up to the curtain. After that it's you, a small towel, and a very kind regular.",
+  tip:"The order: shoes off, tickets, the curtain with your 湯 (女 or 男), everything off in the changing room, wash, then soak. Towel and hair stay out of the water, no swimsuits, no phones. Dry yourself before you go back to the changing room. Tattoo rules differ: some places say no, some let you cover it, some have private baths (貸切風呂). Ask first. Go easy on the heat and on alcohol, and drink water.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, kenta:{name:"Kenta", voice:"kenta", npc:"kenta"}, ban:{name:"Reception", voice:"bandai", npc:"ban"}, obaa:{name:"A regular", voice:"obaa", npc:"obaa"} },
+  steps:[
+    {put:"kenta", to:"onsKen"}, {go:"you", to:"onsShoes"},
+    {who:"kenta", ja:"{靴|くつ}はここで{脱|ぬ}いで、この{箱|はこ}に{入|い}れるんだよ。", en:"You take your shoes off here and put them in this box.", act:"point", n:"脱ぐ = take off. 下駄箱 (げたばこ) = shoe locker."},
+    {who:"you", ja:"わかった。{温泉|おんせん}、{初|はじ}めてだから{緊張|きんちょう}する…。", en:"OK. It's my first onsen, so I'm nervous…", n:"緊張する = be nervous."},
+    {who:"kenta", ja:"{大丈夫|だいじょうぶ}。{困|こま}ったら、{周|まわ}りの{人|ひと}のまねをすればいいよ。", en:"You'll be fine. If you're stuck, just copy the people around you.", n:"まねをする = imitate."},
+    {go:"you", to:"onsDesk"},
+    {who:"ban", ja:"いらっしゃいませ。{日帰|ひがえ}り{入浴|にゅうよく}ですか。", en:"Welcome. Are you here for a day-use bath?", act:"bow"},
+    {who:"you", ja:"はい、{大人|おとな}{二人|ふたり}です。{割引券|わりびきけん}もあります。", en:"Yes, two adults. We have a discount ticket, too."}, {prop:"slip", at:"onsTop"},
+    {who:"ban", ja:"ありがとうございます。お{二人|ふたり}で{千六百円|せんろっぴゃくえん}です。タオルはお{持|も}ちですか。", en:"Thank you. That's 1,600 yen for two. Do you have towels?"},
+    {choice:[
+      {en:"Rent towels", steps:[
+        {who:"you", ja:"いえ、ありません。{借|か}りられますか。", en:"No, I don't. Can I rent some?"},
+        {who:"ban", ja:"はい、{大|おお}きいタオルと{小|ちい}さいタオルのセットで、{三百円|さんびゃくえん}です。", en:"Yes, a set of a big towel and a small one is 300 yen."}]},
+      {en:"You brought your own", steps:[
+        {who:"you", ja:"はい、{持|も}ってきました。", en:"Yes, I brought mine."},
+        {who:"ban", ja:"では、お{風呂|ふろ}には、{小|ちい}さいタオルだけお{持|も}ちください。", en:"Then please take only the small towel into the bath area.", n:"The big towel waits in the changing room."}]}
+    ]},
+    {setup:1, q:"Anything to mention?", choice:[
+      {en:"You have a small tattoo", steps:[
+        {who:"you", ja:"あの、{腕|うで}に{小|ちい}さいタトゥーがあるんですが、{大丈夫|だいじょうぶ}ですか。", en:"Um, I have a small tattoo on my arm. Is that all right?", n:"Asking first saves everyone an awkward moment."},
+        {rand:[
+          [{who:"ban", ja:"そのぐらいでしたら、このシールで{隠|かく}していただければ、{大丈夫|だいじょうぶ}ですよ。", en:"If it's only that size, it's fine as long as you cover it with this sticker.", act:"nod", n:"隠す = hide, cover."},
+           {who:"you", ja:"よかった。{一枚|いちまい}ください。", en:"That's a relief. One, please."}],
+          [{who:"ban", ja:"{申|もう}し{訳|わけ}ございません。{大浴場|だいよくじょう}は、ご{遠慮|えんりょ}いただいております。{貸切風呂|かしきりぶろ}でしたら、ご{利用|りよう}いただけますが。", en:"I'm sorry, we ask guests with tattoos not to use the main bath. You could use the private bath, though.", act:"bow", n:"ご遠慮いただいております = a polite no. 貸切風呂 = a bath you book just for yourself."},
+           {who:"you", ja:"{貸切風呂|かしきりぶろ}は、いくらですか。", en:"How much is the private bath?"},
+           {who:"ban", ja:"{五十分|ごじゅっぷん}で、{二千円|にせんえん}です。", en:"It's 2,000 yen for fifty minutes."},
+           {who:"you", ja:"じゃあ、お{願|ねが}いします。", en:"I'll take that, then."}, {set:"private"}]]}]},
+      {en:"No, nothing", steps:[]}
+    ]},
+    {unless:"private", steps:[
+      {who:"ban", ja:"{女湯|おんなゆ}は{赤|あか}いのれん、{男湯|おとこゆ}は{青|あお}いのれんです。どうぞ、ごゆっくり。", en:"The women's bath has the red curtain, the men's has the blue one. Please take your time.", act:"point", n:"のれん = the cloth curtain at the entrance. Some places swap the two baths, so read the kanji: 女 or 男."},
+      {who:"kenta", ja:"じゃあ、{一時間後|いちじかんご}に、ここで{待|ま}ち{合|あ}わせね。", en:"OK, let's meet here in an hour.", n:"待ち合わせ = meeting up at a set time and place."},
+      {who:"you", ja:"うん、またあとで。", en:"Yep, see you later."},
+      {go:"you", to:"onsNoren"}, {say:"In the changing room, everything goes into a basket. Only the small towel comes with you."},
+      {put:"you", to:"onsWash"}, {sfx:"water"},
+      {who:"obaa", ja:"あら、{温泉|おんせん}は{初|はじ}めて？", en:"Oh, is this your first onsen?"},
+      {who:"you", ja:"はい。{先|さき}に、{体|からだ}を{洗|あら}うんですよね。", en:"Yes. You wash first, right?", n:"んですよね = checking something you think you know."},
+      {who:"obaa", ja:"そうよ。きれいに{洗|あら}ってから、お{湯|ゆ}に{入|はい}るの。{髪|かみ}は、お{湯|ゆ}につかないように、{結|むす}んでおくといいわよ。", en:"That's right. You wash well, then get in. It's good to tie your hair up so it doesn't touch the water.", n:"結ぶ = tie. ように = so that."},
+      {who:"you", ja:"このシャンプーは、{使|つか}ってもいいんですか。", en:"Is it all right to use this shampoo?"},
+      {who:"obaa", ja:"ええ、みんな{使|つか}っていいのよ。{最後|さいご}に、いすと{桶|おけ}を{流|なが}しておいてね。", en:"Yes, everyone can use it. Rinse the stool and the bucket when you finish.", n:"桶 = wash bucket. 流す = rinse, wash away."},
+      {who:"you", ja:"はい。タオルは、どうすればいいですか。", en:"All right. What do I do with the towel?"},
+      {who:"obaa", ja:"お{湯|ゆ}に{入|い}れちゃだめよ。{頭|あたま}の{上|うえ}に、のせておきなさい。", en:"Don't let it go in the water. Put it on top of your head.", n:"〜ちゃだめ = casual “you mustn't”. 〜なさい = a firm but kindly instruction."},
+      {put:"you", to:"onsBath"}, {prop:"towel", at:"onsHead"}, {sfx:"water"},
+      {who:"you", ja:"はあ…。{気持|きも}ちいい！", en:"Ahh… This feels amazing!"},
+      {who:"obaa", ja:"ふふ。こういうときは、「{極楽|ごくらく}、{極楽|ごくらく}」って{言|い}うのよ。", en:"Hee hee. At times like this, we say “gokuraku, gokuraku”.", n:"極楽 = paradise. An old-fashioned, funny thing to sigh in a bath."},
+      {who:"you", ja:"{極楽|ごくらく}、{極楽|ごくらく}！", en:"Gokuraku, gokuraku!"},
+      {choice:[
+        {en:"Ask if she comes often", steps:[
+          {who:"you", ja:"ここには、よくいらっしゃるんですか。", en:"Do you come here often?"},
+          {who:"obaa", ja:"{毎日|まいにち}よ。もう{四十年|よんじゅうねん}になるわね。", en:"Every day. It's been forty years now."},
+          {who:"you", ja:"{四十年|よんじゅうねん}！だから、お{元気|げんき}なんですね。", en:"Forty years! So that's why you're so well."},
+          {who:"obaa", ja:"まあ、お{上手|じょうず}ね。", en:"Oh, you flatterer.", n:"お上手 here = you're good at compliments."}]},
+        {en:"Ask about the outdoor bath", steps:[
+          {who:"you", ja:"{外|そと}にも、お{風呂|ふろ}がありますか。", en:"Is there a bath outside too?"},
+          {who:"obaa", ja:"あのドアの{向|む}こうに、{露天風呂|ろてんぶろ}があるわよ。{雪|ゆき}を{見|み}ながら{入|はい}れるの。", en:"There's an open-air bath beyond that door. You can soak while you watch the snow.", n:"露天風呂 = open-air bath."},
+          {who:"you", ja:"すてきですね。あとで{行|い}ってみます。", en:"How lovely. I'll go and try it later."}]}
+      ]},
+      {who:"you", ja:"ちょっと、のぼせてきました…。", en:"I'm getting a bit dizzy from the heat…", n:"のぼせる = feel dizzy from staying in hot water too long."},
+      {who:"obaa", ja:"{無理|むり}しないで、もう{上|あ}がりなさい。お{水|みず}も{飲|の}むのよ。", en:"Don't push yourself, get out now. And drink some water.", n:"お風呂から上がる = get out of the bath."},
+      {who:"you", ja:"はい。いろいろ{教|おし}えてくださって、ありがとうございました。お{先|さき}に{失礼|しつれい}します。", en:"I will. Thank you for teaching me so much. Excuse me for leaving first."},
+      {who:"obaa", ja:"{出|で}る{前|まえ}に、{体|からだ}を{拭|ふ}いてね。{床|ゆか}が{濡|ぬ}れるから。", en:"Dry yourself before you go out. The floor gets wet otherwise."}]},
+    {if:"private", steps:[
+      {who:"ban", ja:"では、ご{案内|あんない}します。{体|からだ}を{洗|あら}ってから、お{湯|ゆ}に{入|はい}ってください。タオルは、お{湯|ゆ}に{入|い}れないようにお{願|ねが}いします。", en:"I'll show you the way. Please wash before you get into the bath, and keep your towel out of the water.", n:"〜ないようにお願いします = please make sure not to."},
+      {who:"you", ja:"わかりました。{時間|じかん}になったら、どうすればいいですか。", en:"I see. What do I do when the time is up?"},
+      {who:"ban", ja:"{五分前|ごふんまえ}に、お{部屋|へや}の{電話|でんわ}でお{知|し}らせします。", en:"We'll let you know on the room phone five minutes before."},
+      {who:"kenta", ja:"じゃあ、あとで、ここで{待|ま}ち{合|あ}わせね。", en:"OK, let's meet here afterwards."},
+      {go:"you", to:"onsNoren"}, {put:"obaa", to:"off"}, {put:"you", to:"onsBath"}, {prop:"towel", at:"onsHead"}, {sfx:"water"},
+      {who:"you", ja:"はあ…。{一人|ひとり}で、こんなに{広|ひろ}いお{風呂|ふろ}。{最高|さいこう}！", en:"Ahh… Such a big bath, all to myself. The best!"},
+      {say:"Fifty minutes go by very quickly."}]},
+    {prop:"towel", at:"gone"}, {prop:"slip", at:"gone"}, {put:"kenta", to:"onsRest2"}, {put:"you", to:"onsRest1"},
+    {who:"kenta", ja:"おかえり。どうだった？", en:"Welcome back. How was it?"},
+    {who:"you", ja:"{最高|さいこう}だった！もう、{全然|ぜんぜん}{怖|こわ}くない。", en:"It was the best! I'm not scared at all any more.", n:"全然 + negative = not at all."},
+    {who:"kenta", ja:"よかった。じゃあ、お{風呂上|ふろあ}がりは、これでしょ。コーヒー{牛乳|ぎゅうにゅう}とフルーツ{牛乳|ぎゅうにゅう}、どっちがいい？", en:"Great. Now, after a bath it has to be this. Coffee milk or fruit milk?", n:"お風呂上がり = just after a bath."},
+    {choice:[
+      {en:"Coffee milk", steps:[{who:"you", ja:"コーヒー{牛乳|ぎゅうにゅう}！", en:"Coffee milk!"}]},
+      {en:"Fruit milk", steps:[{who:"you", ja:"フルーツ{牛乳|ぎゅうにゅう}がいい。", en:"Fruit milk for me."}]}]},
+    {prop:"milk", at:"you"},
+    {who:"kenta", ja:"{腰|こし}に{手|て}を{当|あ}てて、{一気|いっき}に{飲|の}む。これが{伝統|でんとう}。", en:"Hand on your hip, and drink it in one go. That's the tradition.", n:"一気に = in one go."},
+    {who:"you", ja:"{本当|ほんとう}に？", en:"Really?"},
+    {who:"kenta", ja:"たぶん。", en:"Probably."},
+    {prop:"milk", at:"gone"}
+  ]
+},
+/* ---------- finding a place to live ---------- */
+{
+  id:"rent-search", place:"agency", start:"agDoor", icon:"🔎",
+  t:"{不動産屋|ふどうさんや}で{部屋|へや}を{探|さが}す", en:"Rent 1: look for an apartment",
+  level:"N4 to N3", mins:"5 min",
+  intro:"You need a place from next month. Say what you want, learn what the first bill is made of, and don't be shy about the key money.",
+  tip:"The first payment is often four to five months' rent in total. 敷金 is a deposit, 礼金 is a gift to the landlord and doesn't come back. The agency fee for renting is capped at one month plus tax. Some landlords still turn foreign tenants away: ask the agency to check before you fall for a place. The land ministry has a free renting guide in many languages. Numbers here are made up.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, fudo:{name:"Ms. Sasaki, agent", voice:"fudo", npc:"fudo"} },
+  steps:[
+    {sfx:"door"}, {go:"you", to:"agDesk"},
+    {who:"fudo", ja:"いらっしゃいませ。お{部屋|へや}をお{探|さが}しですか。", en:"Welcome. Are you looking for an apartment?", act:"bow", n:"お部屋 here means a flat or apartment, not just one room."},
+    {who:"you", ja:"はい。{来月|らいげつ}から{住|す}める{部屋|へや}を{探|さが}しています。", en:"Yes. I'm looking for a place I can move into from next month."},
+    {who:"fudo", ja:"かしこまりました。ご{予算|よさん}は、{管理費|かんりひ}{込|こ}みで、どのぐらいですか。", en:"Certainly. What's your budget, including the management fee?", n:"管理費 = monthly fee for the shared parts of the building, paid on top of rent. 〜込み = including."},
+    {who:"you", ja:"{七万円|ななまんえん}ぐらいまででお{願|ねが}いします。", en:"Up to about 70,000 yen, please."},
+    {who:"fudo", ja:"{場所|ばしょ}や{広|ひろ}さのご{希望|きぼう}はありますか。", en:"Do you have any preference for the location or size?"},
+    {setup:1, q:"What matters more to you?", choice:[
+      {en:"Close to the station", steps:[
+        {who:"you", ja:"{狭|せま}くてもいいので、{駅|えき}から{近|ちか}い{部屋|へや}がいいです。", en:"Small is fine, so I'd like one near the station.", n:"〜てもいいので = I don't mind if…, so."},
+        {who:"fudo", ja:"では、こちらはいかがでしょう。{駅|えき}から{歩|ある}いて{五分|ごふん}、「{1K|ワンケー}」で、{六万八千円|ろくまんはっせんえん}です。", en:"How about this one, then? Five minutes' walk from the station, a 1K, 68,000 yen."}, {prop:"papers", at:"agTop"}]},
+      {en:"Plenty of space", steps:[
+        {who:"you", ja:"{駅|えき}から{遠|とお}くてもいいので、{広|ひろ}い{部屋|へや}がいいです。", en:"I don't mind being far from the station, so I'd like a big place."},
+        {who:"fudo", ja:"では、こちらはいかがでしょう。{駅|えき}から{歩|ある}いて{二十分|にじゅっぷん}ですが、「{2DK|ニーディーケー}」で、{六万八千円|ろくまんはっせんえん}です。", en:"How about this one, then? It's twenty minutes' walk from the station, but it's a 2DK for 68,000 yen."}, {prop:"papers", at:"agTop"}, {set:"wide"}]}
+    ]},
+    {who:"you", ja:"すみません、この{数字|すうじ}とアルファベットは、どういう{意味|いみ}ですか。", en:"Excuse me, what do this number and these letters mean?"},
+    {who:"fudo", ja:"{数字|すうじ}は、{部屋|へや}の{数|かず}です。Kはキッチン、Dはダイニング、Lはリビングのことです。", en:"The number is how many rooms there are. K is for kitchen, D for dining, L for living room.", act:"point", n:"The layout is called 間取り (まどり). 1K = one room and a small separate kitchen."},
+    {who:"you", ja:"なるほど。{外国人|がいこくじん}でも、{借|か}りられますか。", en:"I see. Can foreigners rent it?"},
+    {who:"fudo", ja:"はい、{大丈夫|だいじょうぶ}です。{保証会社|ほしょうがいしゃ}の{審査|しんさ}がありますので、{在留|ざいりゅう}カードと、{収入|しゅうにゅう}がわかる{書類|しょるい}をご{用意|ようい}ください。", en:"Yes, that's fine. There's a check by a guarantor company, so please bring your residence card and proof of income.", act:"nod", n:"保証会社 = pays the landlord if you don't, and you pay it a fee. 審査 = screening."},
+    {who:"you", ja:"{最初|さいしょ}に、{全部|ぜんぶ}でいくらかかりますか。", en:"How much will it all cost at the start?", n:"The most useful question here. The total is called 初期費用 (しょきひよう)."},
+    {who:"fudo", ja:"{敷金|しききん}と{礼金|れいきん}が{一|いっ}か{月分|げつぶん}ずつ、それから、{仲介手数料|ちゅうかいてすうりょう}や{保険|ほけん}などで、{三十万円|さんじゅうまんえん}ぐらいです。", en:"One month each for the deposit and key money, then the agency fee, insurance and so on: about 300,000 yen."},
+    {who:"you", ja:"{敷金|しききん}と{礼金|れいきん}は、{返|かえ}ってきますか。", en:"Do the deposit and the key money come back?"},
+    {who:"fudo", ja:"{礼金|れいきん}は、{大家|おおや}さんへのお{礼|れい}ですので、{戻|もど}りません。{敷金|しききん}は、{出|で}るときに、{修理代|しゅうりだい}などを{引|ひ}いて、お{返|かえ}しします。", en:"Key money is a thank-you to the landlord, so it isn't returned. The deposit is returned when you leave, minus any repair costs.", n:"大家さん = landlord. 引く = subtract."},
+    {choice:[
+      {en:"Ask for a place with no key money", steps:[
+        {who:"you", ja:"{礼金|れいきん}がない{部屋|へや}も、ありますか。", en:"Do you have places with no key money, too?"},
+        {who:"fudo", ja:"ございます。ただ、その{分|ぶん}、{家賃|やちん}が{少|すこ}し{高|たか}いこともあります。{全部|ぜんぶ}の{金額|きんがく}で{比|くら}べるのがおすすめです。", en:"We do. But sometimes the rent is a little higher instead. I'd recommend comparing the total amounts.", act:"nod"}]},
+      {en:"Ask for a discount", steps:[
+        {who:"you", ja:"{礼金|れいきん}を、{少|すこ}し{安|やす}くしてもらえませんか。", en:"Could you lower the key money a little?", n:"〜てもらえませんか = a polite way to push."},
+        {who:"fudo", ja:"{大家|おおや}さんに{聞|き}いてみますね。{時期|じき}によっては、{相談|そうだん}できることもあります。", en:"I'll ask the landlord. Depending on the time of year, there may be some room to talk.", act:"nod", n:"January to March is the busy season, so it's harder then."}]}
+    ]},
+    {who:"you", ja:"この{部屋|へや}を、{見|み}てみたいです。", en:"I'd like to see this place."},
+    {who:"fudo", ja:"では、{今|いま}からご{案内|あんない}しましょうか。{歩|ある}いてすぐです。", en:"Shall I show you now, then? It's a short walk away.", n:"Seeing a place is called 内見 (ないけん)."},
+    {who:"you", ja:"はい、お{願|ねが}いします！", en:"Yes, please!"},
+    {prop:"papers", at:"gone"}, {go:"you", to:"agDoor"}
+  ]
+},
+{
+  id:"rent-view", place:"apart", start:"apDoor", icon:"🚪",
+  t:"アパートの{部屋|へや}を{見|み}に{行|い}く", en:"Rent 2: tour the apartment",
+  level:"N4 to N3", mins:"4 to 7 min",
+  intro:"Room 202, empty and full of echoes. Look, knock, measure, and ask everything you'd regret not asking.",
+  tip:"Bring a tape measure. Check phone signal, sockets, sunlight, water pressure and the trash area, and stand still for a minute to listen. 木造 (wood) lets more sound through than 鉄筋コンクリート (reinforced concrete). An empty apartment often has no lights, no curtains and no stove: you bring them.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, fudo:{name:"Ms. Sasaki, agent", voice:"fudo", npc:"fudo"} },
+  steps:[
+    {put:"fudo", to:"apHall"}, {sfx:"door"},
+    {who:"fudo", ja:"こちらが{二〇二号室|にーまるにごうしつ}です。どうぞ、お{入|はい}りください。", en:"This is room 202. Please come in.", act:"bow"},
+    {who:"you", ja:"おじゃまします。{靴|くつ}は、ここで{脱|ぬ}ぎますね。", en:"Excuse me for coming in. I'll take my shoes off here.", n:"おじゃまします = what you say when you enter someone's place. It works for viewings too."},
+    {if:"rent-search.wide", steps:[{who:"fudo", ja:"{駅|えき}からは{少|すこ}し{遠|とお}いですが、{静|しず}かで{広|ひろ}いですよ。", en:"It's a bit far from the station, but it's quiet and roomy."}]},
+    {unless:"rent-search.wide", steps:[{who:"fudo", ja:"{駅|えき}に{近|ちか}くて、コンビニもすぐそこです。", en:"It's near the station, and there's a convenience store right there."}]},
+    {go:"fudo", to:"apKitA"}, {go:"you", to:"apKit"},
+    {who:"fudo", ja:"こちらがキッチンです。ガスコンロは、ご{自分|じぶん}でご{用意|ようい}ください。", en:"This is the kitchen. You'd need to bring your own gas stove.", act:"point", n:"Check the gas type (都市ガス or プロパン) before you buy a stove. They aren't interchangeable."},
+    {who:"you", ja:"{冷蔵庫|れいぞうこ}は、どこに{置|お}けますか。", en:"Where can I put a fridge?"},
+    {who:"fudo", ja:"こちらです。{幅|はば}は{六十|ろくじゅっ}センチですので、{買|か}う{前|まえ}に{測|はか}ってくださいね。", en:"Here. It's sixty centimeters wide, so please measure before you buy.", act:"point", n:"幅 = width, 高さ = height, 奥行き = depth. 測る = measure."},
+    {who:"you", ja:"お{風呂|ふろ}とトイレは、{別|べつ}ですか。", en:"Are the bath and toilet separate?"},
+    {who:"fudo", ja:"はい、{別|べつ}です。{洗濯機|せんたくき}も、{中|なか}に{置|お}けますよ。", en:"Yes, they're separate. The washing machine can go inside, too.", act:"nod", n:"バス・トイレ別 = separate bath and toilet. ユニットバス usually means both in one small room."},
+    {go:"fudo", to:"apWinA"}, {go:"you", to:"apWin"},
+    {who:"you", ja:"わあ、{明|あか}るいですね。どちら{向|む}きですか。", en:"Wow, it's bright. Which way does it face?"},
+    {who:"fudo", ja:"{南向|みなみむ}きです。{洗濯物|せんたくもの}も、よく{乾|かわ}きますよ。", en:"It faces south. Laundry dries well, too.", n:"南向き = south-facing, popular and usually a little more expensive."},
+    {q:"What do you check?", hub:[
+      {en:"Noise from the neighbors", steps:[
+        {who:"you", ja:"{隣|となり}の{部屋|へや}の{音|おと}は、{聞|き}こえますか。", en:"Can you hear noise from next door?"},
+        {who:"fudo", ja:"{木造|もくぞう}ですので、{少|すこ}し{聞|き}こえるかもしれません。", en:"It's a wooden building, so you may hear a little."},
+        {who:"you", ja:"{壁|かべ}を、{軽|かる}くたたいてみてもいいですか。", en:"May I knock on the wall lightly?", n:"〜てみてもいいですか = may I try…?"},
+        {who:"fudo", ja:"ええ、どうぞ。", en:"Yes, go ahead."}, {sfx:"thud"}, {sfx:"thud"},
+        {who:"you", ja:"うーん、ちょっと{薄|うす}いですね。", en:"Hmm, it's a bit thin.", n:"薄い = thin (walls, books, taste)."}]},
+      {en:"Storage", steps:[
+        {go:"you", to:"apClo"},
+        {who:"you", ja:"{物|もの}を{入|い}れる{所|ところ}は、ここだけですか。", en:"Is this the only storage?"},
+        {who:"fudo", ja:"はい。でも、{奥行|おくゆ}きがありますので、{布団|ふとん}も{入|はい}りますよ。", en:"Yes. But it's deep, so a futon fits in as well.", n:"A closet with sliding doors is 押し入れ (おしいれ)."},
+        {go:"you", to:"apWin"}]},
+      {en:"Internet", steps:[
+        {who:"you", ja:"インターネットは、すぐに{使|つか}えますか。", en:"Can I use the internet right away?"},
+        {who:"fudo", ja:"いえ、ご{自分|じぶん}で{契約|けいやく}していただきます。{工事|こうじ}に{時間|じかん}がかかることもありますので、{早|はや}めがいいですよ。", en:"No, you'd sign up for it yourself. The installation can take time, so earlier is better.", n:"工事 = installation or construction work."}]},
+      {en:"Trash", steps:[
+        {who:"you", ja:"ごみは、どこに{出|だ}せばいいですか。", en:"Where do I put out the trash?"},
+        {who:"fudo", ja:"{建物|たてもの}の{横|よこ}に、ごみ{置|お}き{場|ば}があります。{曜日|ようび}と{時間|じかん}は、{必|かなら}ず{守|まも}ってくださいね。", en:"There's a trash area beside the building. Please be sure to keep to the days and times.", act:"point", n:"守る = keep (rules, promises). Trash is the top cause of trouble with neighbors."}]},
+      {en:"Phone signal", steps:[
+        {who:"you", ja:"スマホの{電波|でんぱ}を、{確認|かくにん}してもいいですか。", en:"May I check my phone signal?", n:"電波 = signal."},
+        {who:"fudo", ja:"もちろんです。", en:"Of course."}, {wait:700},
+        {who:"you", ja:"{大丈夫|だいじょうぶ}です。ちゃんと{入|はい}ります。", en:"It's fine. The signal's good.", n:"電波が入る = there is signal."}]},
+      {en:"A cat", steps:[
+        {who:"you", ja:"{猫|ねこ}を{飼|か}ってもいいですか。", en:"May I keep a cat?", n:"飼う = keep an animal. Same sound as 買う (buy)."},
+        {who:"fudo", ja:"{申|もう}し{訳|わけ}ございません。こちらは、ペット{不可|ふか}です。", en:"I'm sorry. Pets aren't allowed here.", act:"bow", n:"不可 = not allowed. The opposite is 可, as in ペット可."},
+        {who:"you", ja:"そうですか。いつか、{猫|ねこ}と{暮|く}らしたいです。", en:"I see. I'd like to live with a cat someday."}]}
+    ], out:{en:"Decide", steps:[
+      {setup:1, q:"Do you want it?", choice:[
+        {en:"Apply for it", steps:[
+          {who:"you", ja:"{気|き}に{入|い}りました。{申|もう}し{込|こ}みたいです。", en:"I like it. I'd like to apply.", n:"気に入る = take a liking to. Read いる here, not はいる."},
+          {who:"fudo", ja:"ありがとうございます。では、お{店|みせ}で{申込書|もうしこみしょ}を{書|か}いていただきます。{審査|しんさ}は、{一週間|いっしゅうかん}ぐらいです。", en:"Thank you very much. Then we'll have you fill in the application at the office. Screening takes about a week.", act:"bow"}]},
+        {en:"Think about it", steps:[
+          {who:"you", ja:"いい{部屋|へや}ですが、{少|すこ}し{考|かんが}えてもいいですか。", en:"It's a nice place, but may I think about it a little?"},
+          {who:"fudo", ja:"もちろんです。ただ、{人気|にんき}の{物件|ぶっけん}ですので、お{早|はや}めにご{連絡|れんらく}ください。", en:"Of course. It is a popular property, though, so please get in touch soon.", act:"nod", n:"物件 = property. “It's popular” is true about half the time."},
+          {who:"you", ja:"{今週中|こんしゅうちゅう}に{連絡|れんらく}します。", en:"I'll contact you by the end of this week."}]}
+      ]}]}},
+    {go:"you", to:"apDoor"}
+  ]
+},
+{
+  id:"rent-contract", place:"agency", start:"agDoor", icon:"🖊️",
+  t:"アパートの{契約|けいやく}をする", en:"Rent 3: sign the contract and get the keys",
+  level:"N3 to N2", mins:"6 min",
+  intro:"You passed the screening. Before you sign, a licensed agent has to explain the important points. This is your moment to ask.",
+  tip:"By law, the 重要事項説明 comes before the contract, from a licensed 宅地建物取引士. The land ministry's guideline says ordinary wear and sun fading are the landlord's cost, and damage from carelessness is yours. Take dated photos on day one. Renewal fees and early-exit penalties differ by contract and region.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, fudo:{name:"Ms. Sasaki, agent", voice:"fudo", npc:"fudo"} },
+  steps:[
+    {sfx:"door"}, {go:"you", to:"agDesk"},
+    {who:"fudo", ja:"お{待|ま}ちしておりました。{審査|しんさ}が{通|とお}りましたので、{今日|きょう}は{契約|けいやく}のご{説明|せつめい}をいたします。", en:"I've been expecting you. You passed the screening, so today I'll explain the contract.", act:"bow", n:"審査が通る = pass the screening. 審査に落ちる = fail it."},
+    {who:"you", ja:"よかったです。よろしくお{願|ねが}いします。", en:"I'm glad. Thank you."}, {prop:"papers", at:"agTop"},
+    {who:"fudo", ja:"まず、{大切|たいせつ}な{点|てん}をまとめた、「{重要事項説明|じゅうようじこうせつめい}」をいたします。", en:"First, I'll do the “explanation of important matters”, which sums up the key points."},
+    {who:"you", ja:"{難|むずか}しい{言葉|ことば}が{多|おお}いので、ゆっくりお{願|ねが}いできますか。", en:"There are a lot of difficult words, so could you go slowly, please?"},
+    {who:"fudo", ja:"わかりました。わからない{所|ところ}は、いつでも{聞|き}いてください。", en:"Certainly. Please ask any time something isn't clear.", act:"nod"},
+    {who:"fudo", ja:"{契約|けいやく}は{二年間|にねんかん}です。{更新|こうしん}するときは、{更新料|こうしんりょう}として、{家賃|やちん}{一|いっ}か{月分|げつぶん}をいただきます。", en:"The contract is for two years. When you renew, there's a renewal fee of one month's rent.", n:"更新 = renewal. The fee is common around Tokyo and rarer elsewhere."},
+    {who:"you", ja:"{途中|とちゅう}で{引|ひ}っ{越|こ}す{場合|ばあい}は、どうなりますか。", en:"What happens if I move out partway through?"},
+    {who:"fudo", ja:"{一|いっ}か{月前|げつまえ}までにご{連絡|れんらく}ください。ただし、{一年以内|いちねんいない}ですと、{違約金|いやくきん}がかかります。", en:"Please tell us at least one month ahead. However, within the first year there's a penalty.", n:"違約金 = penalty. ただし = however, the word to listen for in any contract."},
+    {who:"you", ja:"{部屋|へや}を{出|で}るとき、{傷|きず}は{全部|ぜんぶ}、{私|わたし}が{払|はら}うんですか。", en:"When I leave, do I pay for every scratch?"},
+    {who:"fudo", ja:"いえ、{普通|ふつう}に{使|つか}っていてできた{傷|いた}みは、{大家|おおや}さんの{負担|ふたん}です。{不注意|ふちゅうい}で{壊|こわ}した{場合|ばあい}は、お{客様|きゃくさま}の{負担|ふたん}になります。", en:"No, wear from normal use is the landlord's cost. If you break something through carelessness, it's yours.", n:"傷み (いたみ) = wear. 傷 (きず) = a scratch. Same kanji, different words. The topic is called 原状回復."},
+    {who:"you", ja:"{最初|さいしょ}からある{傷|きず}は、どうすればいいですか。", en:"What should I do about scratches that are already there?"},
+    {who:"fudo", ja:"{入居|にゅうきょ}した{日|ひ}に{写真|しゃしん}を{撮|と}って、このチェック{表|ひょう}に{書|か}いて{出|だ}してください。", en:"Take photos the day you move in, and fill in and hand in this checklist.", act:"point", n:"入居 = moving in, 退去 = moving out."},
+    {who:"fudo", ja:"{緊急連絡先|きんきゅうれんらくさき}は、どなたにしますか。", en:"Who will be your emergency contact?", n:"An emergency contact is not a guarantor: they aren't asked to pay your rent."},
+    {choice:[
+      {en:"Your friend Kenta", steps:[
+        {who:"you", ja:"{日本|にほん}にいる{友達|ともだち}でもいいですか。", en:"Can it be a friend in Japan?"},
+        {who:"fudo", ja:"はい。{必|かなら}ず、ご{本人|ほんにん}に{聞|き}いてからお{書|か}きください。", en:"Yes. Please make sure you ask them before you write it down.", act:"nod"}]},
+      {en:"You have nobody to ask", steps:[
+        {who:"you", ja:"{頼|たの}める{人|ひと}がいないんですが…。", en:"I don't have anyone I can ask…"},
+        {who:"fudo", ja:"{会社|かいしゃ}や{学校|がっこう}に{頼|たの}む{方|かた}もいます。{代|か}わりに{引|ひ}き{受|う}ける{会社|かいしゃ}もありますよ。", en:"Some people ask their workplace or school. There are also companies that will do it for you.", act:"nod", n:"引き受ける = take on, agree to do."}]}
+    ]},
+    {who:"you", ja:"{友達|ともだち}が{泊|と}まりに{来|く}るのは、{大丈夫|だいじょうぶ}ですか。", en:"Is it all right if a friend comes to stay?"},
+    {who:"fudo", ja:"{二|に}、{三日|さんにち}でしたら、{大丈夫|だいじょうぶ}です。{一緒|いっしょ}に{住|す}む{場合|ばあい}は、{先|さき}にご{相談|そうだん}ください。", en:"Two or three days is fine. If they're going to live with you, please talk to us first."},
+    {who:"fudo", ja:"では、こちらにサインをお{願|ねが}いいたします。", en:"Then please sign here.", act:"point"}, {wait:900},
+    {who:"you", ja:"{書|か}きました。コピーをいただけますか。", en:"I've signed. May I have a copy?"},
+    {who:"fudo", ja:"はい、こちらです。それから、{鍵|かぎ}が{二本|にほん}です。", en:"Yes, here it is. And here are two keys."}, {prop:"papers", at:"gone"}, {prop:"key", at:"you"},
+    {who:"you", ja:"{電気|でんき}やガスは、{自分|じぶん}で{申|もう}し{込|こ}むんですか。", en:"Do I sign up for electricity and gas myself?"},
+    {who:"fudo", ja:"はい。ガスは、{最初|さいしょ}の{日|ひ}に{立|た}ち{会|あ}いが{必要|ひつよう}ですので、{早|はや}めに{予約|よやく}してください。", en:"Yes. For gas, you need to be there on the first day, so please book early.", n:"立ち会い = being present while someone does a job."},
+    {who:"fudo", ja:"{引|ひ}っ{越|こ}したら、{十四日以内|じゅうよっかいない}に、{市役所|しやくしょ}で{住所|じゅうしょ}を{変更|へんこう}してくださいね。", en:"After you move, please change your address at city hall within fourteen days.", n:"This is the law. Bring your residence card and My Number card."},
+    {who:"you", ja:"わかりました。いろいろ、ありがとうございました。", en:"I will. Thank you for everything."},
+    {prop:"key", at:"gone"}, {go:"you", to:"agDoor"}
+  ]
+},
+{
+  id:"house-view", place:"house", start:"hsDoor", icon:"🏡",
+  t:"{中古|ちゅうこ}の{家|いえ}を{見|み}に{行|い}く", en:"Buy 1: tour a used house",
+  level:"N3 to N2", mins:"5 to 8 min",
+  intro:"Three rooms, a garden, and a brown stain nobody has mentioned yet. Ask before you fall in love.",
+  tip:"Houses whose building permit was approved from June 1981 follow the newer earthquake standard. A home inspection (ホームインスペクション) before you sign can save you far more than it costs. Look at the city's ハザードマップ, and visit again at night and in the rain. Owning a house doesn't give you a visa.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, fudo:{name:"Ms. Sasaki, agent", voice:"fudo", npc:"fudo"} },
+  steps:[
+    {put:"fudo", to:"hsHall"}, {sfx:"door"},
+    {who:"fudo", ja:"{今日|きょう}はありがとうございます。こちらが、{築|ちく}{三十五年|さんじゅうごねん}の{一戸建|いっこだ}てです。", en:"Thank you for coming today. This is the house. It's thirty-five years old.", act:"bow", n:"築〜年 = built … years ago. 一戸建て = a detached house."},
+    {go:"fudo", to:"hsLivA"}, {go:"you", to:"hsLiv"},
+    {who:"you", ja:"{思|おも}ったより、きれいですね。", en:"It's nicer than I expected.", n:"思ったより = more than I thought."},
+    {who:"fudo", ja:"{五年前|ごねんまえ}に、{台所|だいどころ}とお{風呂|ふろ}をリフォームしました。", en:"The kitchen and bathroom were renovated five years ago.", act:"point", n:"リフォーム = renovation. A false friend: it isn't “reform”."},
+    {who:"you", ja:"{地震|じしん}には{強|つよ}いですか。", en:"Is it strong against earthquakes?"},
+    {who:"fudo", ja:"はい、{新|あたら}しい{耐震基準|たいしんきじゅん}で{建|た}てられています。{一九八一年|せんきゅうひゃくはちじゅういちねん}より{前|まえ}の{家|いえ}は、{注意|ちゅうい}が{必要|ひつよう}です。", en:"Yes, it was built to the newer earthquake standard. You need to be careful with houses from before 1981.", act:"nod", n:"耐震 = earthquake resistance. 新耐震 = new standard, 旧耐震 = old."},
+    {go:"fudo", to:"hsWallA"}, {go:"you", to:"hsWall"},
+    {who:"you", ja:"あの、この{茶色|ちゃいろ}いしみは、{雨漏|あまも}りですか。", en:"Um, is this brown stain from a leak in the roof?", act:"point", n:"しみ = stain. 雨漏り = rain leaking in."},
+    {who:"fudo", ja:"はい。{三年前|さんねんまえ}に{屋根|やね}を{修理|しゅうり}しましたので、{今|いま}は{止|と}まっています。", en:"Yes. The roof was repaired three years ago, so it has stopped now."},
+    {who:"you", ja:"{修理|しゅうり}の{記録|きろく}を、{見|み}せていただけますか。", en:"Could you show me the repair records?"},
+    {who:"fudo", ja:"はい、あとでコピーをお{渡|わた}しします。", en:"Yes, I'll give you a copy later.", act:"nod"},
+    {q:"What else do you ask?", hub:[
+      {en:"Why it's for sale", steps:[
+        {who:"you", ja:"{前|まえ}の{方|かた}は、どうして{売|う}るんですか。", en:"Why is the owner selling?"},
+        {who:"fudo", ja:"お{子|こ}さんが{家|いえ}を{出|で}て、{駅|えき}の{近|ちか}くのマンションに{引|ひ}っ{越|こ}されたそうです。", en:"I hear the children left home, and the owners moved to a condo near the station.", n:"マンション = a condo or apartment in a solid building, not a mansion."}]},
+      {en:"Termites", steps:[
+        {who:"you", ja:"シロアリは、{大丈夫|だいじょうぶ}ですか。", en:"Are there any termite problems?", n:"シロアリ, “white ants” = termites."},
+        {who:"fudo", ja:"{被害|ひがい}はありませんが、{予防|よぼう}は{五年前|ごねんまえ}です。もう{一度|いちど}したほうがいいですね。", en:"There's no damage, but the preventive treatment was five years ago. It would be better to do it again.", n:"被害 = damage suffered. 予防 = prevention, the same word as in 予防接種 (vaccination)."}]},
+      {en:"A home inspection", steps:[
+        {who:"you", ja:"{買|か}う{前|まえ}に、{専門家|せんもんか}に{調|しら}べてもらうことはできますか。", en:"Can I have an expert check it before I buy?"},
+        {who:"fudo", ja:"はい、ホームインスペクションですね。{費用|ひよう}はかかりますが、おすすめです。", en:"Yes, a home inspection. There's a cost, but I recommend it.", act:"nod"}]},
+      {en:"Floods and landslides", steps:[
+        {who:"you", ja:"{大雨|おおあめ}のとき、この{辺|へん}は{大丈夫|だいじょうぶ}ですか。", en:"Is this area all right in heavy rain?"},
+        {who:"fudo", ja:"ハザードマップでは、{洪水|こうずい}の{心配|しんぱい}はありません。ただ、{後|うし}ろの{山|やま}が{近|ちか}いので、{土砂崩|どしゃくず}れに{注意|ちゅうい}が{必要|ひつよう}です。", en:"On the hazard map there's no flood risk. But the hill behind is close, so you need to watch out for landslides.", act:"point", n:"洪水 = flood. 土砂崩れ = landslide."}]},
+      {en:"Rebuilding one day", steps:[
+        {who:"you", ja:"{将来|しょうらい}、{建|た}て{替|か}えることはできますか。", en:"Could I rebuild it in the future?", n:"建て替える = tear down and rebuild."},
+        {who:"fudo", ja:"はい、{大丈夫|だいじょうぶ}です。{道路|どうろ}に{面|めん}していない{土地|とち}は、{建|た}て{替|か}えられないことがあります。", en:"Yes, no problem. Land that doesn't face a road sometimes can't be rebuilt on.", n:"Very cheap old houses are often 再建築不可: no rebuilding allowed."}]},
+      {en:"The tatami room", steps:[
+        {go:"fudo", to:"hsTatA"}, {go:"you", to:"hsTat"},
+        {who:"you", ja:"{畳|たたみ}の{部屋|へや}もあるんですね。{落|お}ち{着|つ}きます。", en:"There's a tatami room, too. It's calming.", n:"落ち着く = calm down, feel at ease."},
+        {who:"fudo", ja:"お{客様|きゃくさま}が{泊|と}まるときに、{便利|べんり}ですよ。", en:"It's handy when you have guests staying."},
+        {go:"you", to:"hsLiv"}, {go:"fudo", to:"hsLivA"}]}
+    ], out:{en:"Finish the tour", steps:[
+      {who:"you", ja:"ありがとうございました。よく{考|かんが}えて、お{返事|へんじ}します。", en:"Thank you very much. I'll think it over and get back to you.", act:"nod"},
+      {who:"fudo", ja:"はい。{夜|よる}と、{雨|あめ}の{日|ひ}にも、{一度|いちど}{見|み}に{来|き}てみてください。", en:"Of course. Do come and see it once at night, and once on a rainy day.", act:"bow", n:"A good agent says this. A great question to ask yourself if they don't."}]}},
+    {go:"you", to:"hsDoor"}
+  ]
+},
+{
+  id:"house-buy", place:"agency", start:"agDoor", icon:"🔑",
+  t:"{家|いえ}を{買|か}う", en:"Buy 2: offer, loan, contract, keys",
+  level:"N2, slow and explained", mins:"7 min",
+  intro:"Three meetings in one: the offer, the contract, and the day you get the keys. Big words, but the questions stay simple.",
+  tip:"Foreigners can buy property in Japan on any status. The loan is the hard part: many banks want permanent residency, and those that don't often ask for around 20% down. Costs on top of the price include taxes, registration, the agency fee and loan fees. Since October 5, 2026, new owners also state their nationality when they register; it isn't shown in the public register. This is a language scene, not legal advice: for a real purchase, get your own professional.",
+  cast:{ you:{name:"You (Maria)", voice:"maria"}, fudo:{name:"Ms. Sasaki, agent", voice:"fudo", npc:"fudo"} },
+  steps:[
+    {sfx:"door"}, {go:"you", to:"agDesk"},
+    {who:"you", ja:"{先日|せんじつ}{見|み}た{家|いえ}を、{買|か}いたいと{思|おも}っています。", en:"I'd like to buy the house I saw the other day."},
+    {who:"fudo", ja:"ありがとうございます。{価格|かかく}は、{千九百八十万円|せんきゅうひゃくはちじゅうまんえん}です。", en:"Thank you very much. The price is 19.8 million yen.", act:"bow", n:"万 = ten thousand. 1980万円 = 19,800,000 yen."},
+    {setup:1, q:"What do you offer?", choice:[
+      {en:"Ask for a lower price", steps:[
+        {who:"you", ja:"もう{少|すこ}し、{安|やす}くなりませんか。", en:"Could it be a little cheaper?"},
+        {who:"fudo", ja:"では、{千八百八十万円|せんはっぴゃくはちじゅうまんえん}で、{申込書|もうしこみしょ}を{出|だ}してみましょう。", en:"Then let's try an offer at 18.8 million yen."},
+        {say:"Three days later, the seller answers."},
+        {rand:[
+          [{who:"fudo", ja:"{売主|うりぬし}さんから、その{価格|かかく}でいいとお{返事|へんじ}がありました。", en:"The seller replied that your price is fine.", act:"nod", n:"売主 = seller, 買主 (かいぬし) = buyer."},
+           {who:"you", ja:"{本当|ほんとう}ですか。うれしいです！", en:"Really? I'm so happy!"}],
+          [{who:"fudo", ja:"{売主|うりぬし}さんは、{千九百三十万円|せんきゅうひゃくさんじゅうまんえん}ならいいそうです。", en:"The seller says 19.3 million would be all right."},
+           {who:"you", ja:"わかりました。その{価格|かかく}でお{願|ねが}いします。", en:"I understand. I'll go with that price."}]]}]},
+      {en:"Offer the full price", steps:[
+        {who:"you", ja:"その{価格|かかく}でお{願|ねが}いします。ほかの{人|ひと}に{売|う}れてしまうと、{困|こま}るので。", en:"At that price, please. I'd hate for someone else to get it."},
+        {who:"fudo", ja:"かしこまりました。すぐに、{申込書|もうしこみしょ}を{出|だ}しましょう。", en:"Certainly. Let's send in the offer right away.", act:"nod"}]}
+    ]},
+    {who:"you", ja:"{申込書|もうしこみしょ}を{出|だ}したら、もうやめられませんか。", en:"Once I hand in the offer, can I no longer back out?"},
+    {who:"fudo", ja:"いえ、まだ{契約|けいやく}ではありませんので、やめることはできます。", en:"No, it isn't a contract yet, so you can still back out.", n:"Don't make offers lightly, though. The seller may turn others away while waiting for you."},
+    {who:"you", ja:"{永住権|えいじゅうけん}がないんですが、ローンは{借|か}りられますか。", en:"I don't have permanent residency. Can I get a loan?", n:"永住権 = permanent residency."},
+    {who:"fudo", ja:"{銀行|ぎんこう}によります。{頭金|あたまきん}を、{二割|にわり}ぐらい{用意|ようい}できると、{借|か}りやすくなります。", en:"It depends on the bank. It gets easier if you can put down about twenty percent.", n:"頭金 = down payment. 一割 = 10%, 二割 = 20%."},
+    {who:"fudo", ja:"まず、{銀行|ぎんこう}の{事前審査|じぜんしんさ}を{受|う}けてみましょう。", en:"Let's start with the bank's preliminary screening."},
+    {say:"Two weeks later. The bank said yes, and today is contract day."}, {prop:"papers", at:"agTop"},
+    {who:"fudo", ja:"{今日|きょう}は、{重要事項|じゅうようじこう}の{説明|せつめい}と、{契約|けいやく}です。{一時間以上|いちじかんいじょう}かかりますので、ゆっくり{進|すす}めましょう。", en:"Today is the explanation of important matters, and the contract. It takes over an hour, so let's go slowly.", act:"bow"},
+    {who:"you", ja:"{家|いえ}の{価格|かかく}のほかに、{何|なに}にお{金|かね}がかかりますか。", en:"Apart from the price of the house, what costs money?"},
+    {who:"fudo", ja:"{税金|ぜいきん}、{登記|とうき}、{仲介手数料|ちゅうかいてすうりょう}、ローンの{手数料|てすうりょう}などです。こちらに、{全部|ぜんぶ}{書|か}いてあります。", en:"Taxes, registration, our agency fee, loan fees and so on. It's all written here.", act:"point", n:"These extras are called 諸費用 (しょひよう). 登記 = registering who owns it."},
+    {who:"fudo", ja:"{今日|きょう}は、{手付金|てつけきん}として、{百万円|ひゃくまんえん}をお{預|あず}かりします。", en:"Today we'll take one million yen as the deposit.", n:"手付金 = deposit paid at the contract, often 5 to 10% of the price."},
+    {who:"you", ja:"もし、ローンがだめになったら、どうなりますか。", en:"What happens if the loan falls through?"},
+    {who:"fudo", ja:"「ローン{特約|とくやく}」がありますので、{契約|けいやく}はなくなって、{手付金|てつけきん}も{戻|もど}ります。", en:"There's a loan clause, so the contract is cancelled and your deposit comes back.", act:"nod", n:"Check that this clause is in your contract before you sign."},
+    {who:"you", ja:"{自分|じぶん}の{都合|つごう}で、やめた{場合|ばあい}は？", en:"And if I back out for my own reasons?", n:"都合 = circumstances, convenience."},
+    {who:"fudo", ja:"その{場合|ばあい}、{手付金|てつけきん}は{戻|もど}りません。", en:"In that case, the deposit isn't returned."},
+    {who:"you", ja:"{住|す}んでから、また{雨漏|あまも}りしたら、どうすればいいですか。", en:"What do I do if the roof leaks again after I move in?"},
+    {who:"fudo", ja:"この{契約|けいやく}では、{三|さん}か{月以内|げついない}に{連絡|れんらく}していただければ、{売主|うりぬし}さんが{直|なお}します。", en:"Under this contract, if you let us know within three months, the seller will repair it.", act:"point", n:"The seller's duty here is 契約不適合責任. The period is whatever your contract says, and some say none at all."},
+    {who:"you", ja:"わかりました。では、サインします。", en:"I understand. I'll sign, then."}, {wait:900},
+    {say:"One month later. The money is paid, and it's moving day."}, {prop:"papers", at:"gone"},
+    {who:"fudo", ja:"{登記|とうき}のために、{在留|ざいりゅう}カードを{確認|かくにん}させてください。{国籍|こくせき}も{届|とど}け{出|で}るんです。", en:"For the registration, please let me check your residence card. You also have to report your nationality.", n:"New since October 2026, for every buyer, Japanese people included."},
+    {who:"you", ja:"はい、お{願|ねが}いします。", en:"Yes, here you are."}, {prop:"card", at:"agTop"}, {wait:800}, {prop:"card", at:"gone"},
+    {who:"fudo", ja:"これで{全部|ぜんぶ}{終|お}わりました。こちらが、お{家|うち}の{鍵|かぎ}です。おめでとうございます！", en:"That's everything. Here are the keys to your home. Congratulations!", act:"bow"}, {prop:"key", at:"you"},
+    {who:"you", ja:"ありがとうございます！やっと、{自分|じぶん}の{家|いえ}だ！", en:"Thank you so much! At last, a home of my own!"},
+    {go:"you", to:"agDoor"}, {prop:"key", at:"gone"}
   ]
 }
 ];
