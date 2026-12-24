@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>町 Machi: Japanese scenes</title>
-<meta name="claude:search" content="A small blocky 3D Japanese seaside street for practising everyday Japanese. Walk around, then watch or act out scenes such as mailing a parcel, booking a restaurant by phone, seeing a doctor about allergies or picking up a prescription. A language learning game with spoken dialogue, furigana and pauses for your own lines.">
+<meta name="claude:search" content="A small blocky 3D Japanese seaside street for practising everyday Japanese. Walk around, then watch or act out scenes such as mailing a parcel, booking a restaurant by phone, seeing a doctor, eating out with a friend, resetting a PIN at city hall, being stopped by the police or paying bills at a convenience store. A language learning game with spoken dialogue, furigana and pauses for your own lines.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
@@ -28,29 +28,32 @@ rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden
 #top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 #top>*{pointer-events:auto}
 #brand{background:var(--red);color:#fff;border-radius:14px;padding:5px 14px;font-weight:900;font-size:22px;line-height:34px}
-#top div{display:flex;gap:6px}#top button{background:var(--paper);padding:8px 13px}
+#top div{display:flex;gap:6px}#top button{background:var(--paper);padding:8px 10px}
 #top button[aria-pressed=true]{background:var(--ink);color:#fff}
 </style>
 <div id="top"><span id="brand">町</span><div>
-<button id="bF" aria-pressed="true" title="Furigana">ふりがな</button><button id="bE" aria-pressed="true" title="English">EN</button><button id="bM">Scenes</button></div></div>
+<button id="bF" aria-pressed="true" title="Furigana">ふりがな</button><button id="bE" aria-pressed="true" title="English">EN</button><button id="bT">地図</button><button id="bM">Scenes</button></div></div>
 
 <style>
 .panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe));width:min(620px,calc(100% - 20px));background:var(--paper);border-radius:22px;padding:14px 16px;box-shadow:0 8px 28px #17323d33}
 #hint p{margin:0 0 10px}#hint{text-align:center}
-#who{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--sea)}
-.you #who{color:var(--red)}
+#who{display:flex;align-items:center;gap:6px;margin:-4px 0 4px;font-size:14px;font-weight:700;color:var(--sea)}
+#whoN{flex:1}#who button{color:var(--ink);font-size:14px;min-height:40px;padding:4px 12px}
+.you #whoN{color:var(--red)}
 #ja{font-size:22px;line-height:1.85;font-weight:700;margin:0;min-height:41px;text-wrap:pretty}
 #en{color:var(--dim);margin:2px 0 0}
 .you #en.cue{color:var(--ink);font-size:19px;font-weight:700}
 #bar{height:6px;border-radius:3px;background:var(--line);margin:10px 0 0;overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left}
 #ctl{display:flex;gap:8px;margin-top:12px}#ctl button{flex:1;padding:8px 6px}
-#opts{display:grid;gap:8px;margin-top:10px}#opts button{text-align:left}
+#opts{display:grid;gap:8px;margin-top:10px}#opts.two{grid-template-columns:1fr 1fr}#opts.two button{padding:8px 10px;line-height:1.3}
+#hintL{display:grid;gap:8px}#fade{position:fixed;inset:0;background:#17323d;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1}
+.blk{border-radius:16px;background:#dcecd2;padding:10px 10px 0;margin:0 0 12px;overflow:hidden}.blk h3{margin:0 0 8px;font-size:16px}.blk .pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.blk .pl button{padding:8px 4px 6px;background:var(--paper);border-top:7px solid var(--c);border-radius:8px;font-size:13px;line-height:1.35;min-height:84px}.blk .pl b{display:block;font-size:20px;line-height:1.3}.blk .pl small{display:block;color:var(--dim);font-size:12px}.blk .pl .here{outline:3px solid var(--red)}.blk .rd{height:20px;margin:10px -10px 0;background:#6f7f88;display:grid;align-items:center}.blk .rd i{border-top:2px dashed #f7f3e8}#opts button{text-align:left}
 </style>
-<section class="panel" id="hint"><p id="hintT">Tap to walk, or hold to keep walking. Drag to look around.</p><button class="go" id="hintB" hidden></button></section>
+<section class="panel" id="hint"><p id="hintT">Tap to walk, or hold to keep walking. Drag to look around.</p><div id="hintL"></div></section>
 <section class="panel" id="talk" hidden aria-live="polite">
-<div id="who"><span id="whoN"></span><span id="cnt"></span></div>
+<div id="who"><span id="whoN"></span><button id="tS" aria-label="Voice speed"></button><button id="tX">Leave</button></div>
 <p id="ja" lang="ja"></p><p id="en"></p><div id="opts"></div><div id="bar"><i></i></div>
-<div id="ctl"><button id="tX">Leave</button><button id="tR">Again</button><button id="tP">Pause</button><button id="tN" class="go">Next</button></div>
+<div id="ctl"><button id="tB">Back</button><button id="tR">Again</button><button id="tP">Pause</button><button id="tN" class="go">Next</button></div>
 </section>
 
 <style>
@@ -64,11 +67,11 @@ rt{font-size:.52em;font-weight:500;color:var(--dim)}.nofuri rt{visibility:hidden
 .ln{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:start}
 .ln b{display:block;font-size:18px;line-height:1.85}.ln.me b{color:var(--red)}.ln.me rt{color:inherit}.ln span{display:block;font-size:14px;color:var(--dim)}.ln .n{color:var(--ink)}.ln button{padding:0}
 </style>
+<div id="fade"></div>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 
-<script src="lib/babylon-core.js?v=20261223d"></script>
-<script src="scenes.js?v=20261223d"></script>
-<script src="voices.js?v=20261223d"></script>
+<script src="lib/babylon-core.js?v=20261224c"></script>
+<script src="scenes.js?v=20261224c"></script>
 <script>
 (function(){"use strict";
 const $=i=>document.getElementById(i), V3=(x,y,z)=>new B.Vector3(x,y,z), KEY="machi_v1";   /* never shared with the Ito apps */
@@ -94,19 +97,30 @@ const cyl=(h,r,ht,x,y,z,o={})=>fin(B.CreateCylinder("y",{diameterBottom:r*2,diam
 function soft(h,w,ht,d,x,y,z,o={}){const m=B.CreateSphere("q",{diameter:2,segments:o.s||8},scene),p=m.getVerticesData("position"),n=o.n||4.5;
   for(let i=0;i<p.length;i+=3){const a=Math.abs(p[i]),b=Math.abs(p[i+1]),c=Math.abs(p[i+2]),k=1/Math.pow(a**n+b**n+c**n,1/n);p[i]*=k*w/2;p[i+1]*=k*ht/2;p[i+2]*=k*d/2}
   m.setVerticesData("position",p);const nn=[];B.VertexData.ComputeNormals(p,m.getIndices(),nn);m.setVerticesData("normal",nn);return fin(m,h,x,y,z,o)}
-const signs=[];
+const signs=[], signM=[];
 function sign(text,w,ht,x,y,z,bg,fg,o={}){const k=o.k||128,t=new B.DynamicTexture("t",{width:Math.round(w*k),height:Math.round(ht*k)},scene,true);t.anisotropicFilteringLevel=8;
   const m=new B.StandardMaterial("sg",scene);m.diffuseTexture=t;m.specularColor=B.Color3.Black();m.emissiveColor=new B.Color3(.28,.28,.28);
   const draw=()=>{const c=t.getContext(),W=t.getSize().width,H=t.getSize().height;c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";
     const L=o.v?[...text]:text.split("\n"),lh=H/(L.length+.25);let fs=lh*(o.v?.86:.72);c.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
     const mw=Math.max(...L.map(l=>c.measureText(l).width));if(mw>W*.88){fs*=W*.88/mw;c.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`}
     L.forEach((l,i)=>c.fillText(l,W/2,H/2+(i-(L.length-1)/2)*lh));t.update()};
-  draw();signs.push(draw);const p=B.CreatePlane("p",{width:w,height:ht},scene);p.material=m;p.position.set(x,y,z);if(o.ry)p.rotation.y=o.ry;return p}
-if(document.fonts&&document.fonts.load)document.fonts.load('900 40px "Zen Maru Gothic"','郵便局番号札電話内科薬処方受付診察室').then(()=>signs.forEach(f=>f())).catch(()=>{});
+  draw();signs.push(draw);const p=B.CreatePlane("p",{width:w,height:ht},scene);p.material=m;p.position.set(x,y,z);if(o.ry)p.rotation.y=o.ry;signM.push(p);return p}
+if(document.fonts&&document.fonts.load)document.fonts.load('900 40px "Zen Maru Gothic"','郵便局番号札電話内科薬処方受付診察室市役所交番駅居酒屋自転車粗大警察署運輸支局中古').then(()=>signs.forEach(f=>f())).catch(()=>{});
 
 /* ============ THE STREET ============  x = east, z = north, camera looks north.
    solid(x0,z0,x1,z1) marks floor nobody can walk on. */
-const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
+const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]), ROOMS=[];
+/* BLOCKS: only the block you are in is drawn. lo..hi is where you can walk. */
+const BLK=[{id:"umi",t:"海辺ブロック",en:"Seaside block",lo:-22,hi:44,cx:0,all:[],cast:[]},{id:"eki",t:"駅前ブロック",en:"Station block",lo:96,hi:152,cx:124,all:[],cast:[]},{id:"minato",t:"港ブロック",en:"Harbor block",lo:216,hi:272,cx:244,all:[],cast:[]}];
+const room=(a,b,floor,wall,roof)=>{const m=(a+b)/2,w=b-a;ROOMS.push([a,b]);box(floor,w,.06,8.2,m,0,4,{cast:false});box(wall,w,3.3,.25,m,0,8.1);box(wall,.25,3.3,8.2,a,0,4);box(wall,.25,3.3,8.2,b,0,4);box(roof,w+.3,.35,.5,m,3.3,8.1);solid(a-.3,7.8,b+.3,8.6);solid(a-.3,0,a+.25,8.2);solid(b-.25,0,b+.3,8.2)};
+const house=(x,w,h,d,c,roof)=>{box(c,w,h,d,x,0,d/2+.2);box(roof,w+.6,.35,d+.7,x,h,d/2+.2);solid(x-w/2-.2,0,x+w/2+.2,d+.4)};
+const board=(t,x,w,c)=>{sign(t,w,1,x,4.2,7.8,c,"#ffffff");box(c,w+.3,1.15,.2,x,3.62,8)};
+const bench=(c,x,w)=>{box(c,w,.18,.6,x,.4,2.3);box(c,w,.5,.12,x,.58,2.6);box("#8d9aa0",w-.4,.4,.3,x,0,2.3);solid(x-w/2-.1,1.9,x+w/2+.1,2.7)};
+const desk=(x,w,c,top)=>{box(c,w,1,.8,x,0,5.2);box(top,w+.2,.1,1,x,1,5.2);solid(x-w/2-.2,4.6,x+w/2+.2,5.8)};
+/* merge everything that never moves, one mesh per colour: keeps phones happy */
+function flush(i){const g={};statics.forEach(s=>{const k=s.m.material.name+s.cast;(g[k]=g[k]||[]).push(s)});
+  Object.values(g).forEach(a=>{const mm=a.length>1?B.Mesh.MergeMeshes(a.map(s=>s.m),true,true):a[0].m;mm.receiveShadows=true;if(a[0].cast)BLK[i].cast.push(mm);BLK[i].all.push(mm);mm.freezeWorldMatrix();mm.doNotSyncBoundingInfo=true;mm.isPickable=false});
+  BLK[i].all.push(...signM);statics.length=0;signM.length=0}
 (function town(){
   box("#8fcf7e",136,.4,60,0,-.5,30,{cast:false});                       // grass
   box("#efe4d2",136,.42,2.6,0,-.42,-1.3,{cast:false});                  // pavement, shop side
@@ -140,12 +154,15 @@ const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
   box("#b67a48",1.3,1.5,.45,11.1,0,5.6);["#d63a2f","#0f7f8c","#f2b84b","#7a5ea8","#4fa35f"].forEach((c,i)=>box(c,.13,.42,.25,10.65+i*.17,1.5,5.55));solid(10.3,5.2,12,6);
   cyl("#d8744a",.2,.36,7,0,5.4);soft("#4fa35f",.7,.9,.7,7,.75,5.4,{n:2.4});solid(6.6,5,7.4,6);
   /* izakaya, hotel, small shop: outsides only for now */
-  const room=(a,b,floor,wall,roof)=>{const m=(a+b)/2,w=b-a;box(floor,w,.06,8.2,m,0,4,{cast:false});box(wall,w,3.3,.25,m,0,8.1);box(wall,.25,3.3,8.2,a,0,4);box(wall,.25,3.3,8.2,b,0,4);box(roof,w+.3,.35,.5,m,3.3,8.1);solid(a-.3,7.8,b+.3,8.6);solid(a-.3,0,a+.25,8.2);solid(b-.25,0,b+.3,8.2)};
-  const house=(x,w,h,d,c,roof)=>{box(c,w,h,d,x,0,d/2+.2);box(roof,w+.6,.35,d+.7,x,h,d/2+.2);solid(x-w/2-.2,0,x+w/2+.2,d+.4)};
-  house(-10.6,5.6,3.2,6,"#7a4b32","#33404a");sign("居酒屋 ゆうなぎ",4,.75,-10.6,2.72,.14,"#f7ead0","#7a2a1c");box("#f1c67c",1.7,1.9,.08,-10.6,0,.17);
-  ["ゆ","う","な","ぎ"].forEach((t,i)=>sign(t,.5,.7,-11.4+i*.53,1.95,.02,"#27477a","#fff"));[-12.7,-8.5].forEach(x=>{soft("#e2452f",.5,.7,.5,x,1.75,-.12,{n:2.4});box("#33404a",.2,.08,.2,x,2.08,-.12)});
+  /* izakaya: a table with two seats, a register, a kitchen counter */
+  room(-18.6,-7.9,"#d6b07a","#f1ddb8","#33404a");board("居酒屋 ゆうなぎ",-13.2,5.6,"#7a2a1c");
+  ["ゆ","う","な","ぎ"].forEach((t,i)=>sign(t,.62,.8,-14.4+i*.66,2.72,7.9,"#27477a","#fff"));[-18.1,-8.3].forEach(x=>{soft("#e2452f",.5,.7,.5,x,2.75,.1,{n:2.4});box("#33404a",.2,.08,.2,x,3.08,.1)});
+  box("#8a5a3a",1.9,.95,.7,-9.9,0,4.6);box("#f1ddb8",2.1,.08,.85,-9.9,.95,4.6);box("#33505c",.4,.3,.08,-9.3,1.03,4.65);solid(-11.1,4.1,-8.7,5.1);
+  box("#8a5a3a",5.6,1.05,.6,-15.4,0,6.5);box("#f1ddb8",5.8,.08,.85,-15.4,1.05,6.4);solid(-18.6,6,-12.4,7);["#4fa35f","#fff","#8d5a33","#27477a","#fff","#4fa35f"].forEach((c,i)=>cyl(c,.09,.42,-17.6+i*.42,1.13,6.5,{t:8}));
+  box("#8a5a3a",1.5,.09,1.15,-15,.7,3.2);box("#6a4228",.16,.7,.7,-15,0,3.2);[-16.25,-13.75].forEach(x=>{box("#b5442f",.72,.16,.72,x,.42,3.2);box("#6a4228",.6,.42,.6,x,0,3.2);solid(x-.4,2.8,x+.4,3.6)});solid(-15.9,2.5,-14.1,3.9);
+  box("#8a5a3a",.6,.44,1.7,-8.45,0,2.1);solid(-8.9,1.1,-8,3.1);
+  ["本日","ぶり","からあげ"].forEach((t,i)=>sign(t,.95,.34,-17.7+i*1.1,1.95,7.95,"#fffaf0","#7a2a1c"));
   house(17,7,8.5,6,"#f3efe6","#0f7f8c");sign("ホテル みなと",4.6,.85,17,7.4,.16,"#0f7f8c","#fff");for(let r=0;r<3;r++)for(let i=0;i<4;i++)box("#8fcfe0",.95,.9,.06,14.7+i*1.53,2.7+r*1.45,.18);box("#5a8f9c",1.8,2,.06,17,0,.18);
-  house(-17.6,6,3.4,6,"#f7d9a0","#d8744a");sign("パン",1.8,.8,-17.6,2.8,.14,"#d8744a","#fff");box("#8fcfe0",3.6,1.3,.06,-17.6,.8,.18);
   /* clinic: reception and waiting on the left, the doctor's room on the right */
   room(22,33,"#eef1ea","#f3fbf8","#2d8a78"); sign("みなと内科クリニック",6.6,1,27.5,4.2,7.8,"#2d8a78","#ffffff");box("#2d8a78",6.9,1.15,.2,27.5,3.62,8.0);
   box("#e3f0ea",.18,2.7,4.9,28,0,5.5);solid(27.7,3,28.3,8.2);
@@ -169,25 +186,101 @@ const solids=[], solid=(a,b,c,d)=>solids.push([a,b,c,d]);
   box("#2d8a57",.5,.16,.08,34.7,3.95,7.7);box("#2d8a57",.16,.5,.08,34.7,3.78,7.7);
   /* vending machines, poles, trees, bench */
   [["#e2452f",5.05],["#3b78b8",5.75]].forEach(([c,x])=>{box(c,.62,1.7,.6,x,0,.55);box("#eaf6f8",.48,.75,.03,x,.78,.24);for(let i=0;i<6;i++)cyl(["#f2b84b","#4fa35f","#d63a2f"][i%3],.05,.17,x-.15+(i%3)*.15,.86+(i>2?.34:0),.22,{t:8})});solid(4.7,0,6.1,.9);
-  [-14,13,33.5].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
+  [-19.6,13,33.5].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
   [-12.5,-7,10.5,20].forEach((x,i)=>{cyl("#8b6647",.13,1.3,x,0,-7.5,{t:8});soft(i%2?"#f3a9bd":"#5cab63",1.5,1.4,1.5,x,1.85,-7.5,{n:2.7});solid(x-.3,-7.8,x+.3,-7.2)});
   box("#c98f58",1.8,.1,.5,-3.5,.42,-7.6);box("#c98f58",1.8,.35,.08,-3.5,.62,-7.86);box("#33505c",.1,.42,.4,-4.2,0,-7.6);box("#33505c",.1,.42,.4,-2.8,0,-7.6);solid(-4.5,-7.95,-2.5,-7.3);
   /* a little boat */
   soft("#fffdf5",2.6,.7,1.1,-9,-1,-14,{n:3});box("#d63a2f",.9,.6,.7,-9.2,-.75,-14);
-  /* merge everything that never moves, one mesh per colour: keeps phones happy */
-  const g={};statics.forEach(({m,cast})=>{const k=m.material.name+cast;(g[k]=g[k]||[]).push(m)});
-  Object.entries(g).forEach(([k,a])=>{const cast=statics.find(s=>s.m===a[0]).cast,mm=a.length>1?B.Mesh.MergeMeshes(a,true,true):a[0];mm.receiveShadows=true;if(cast)shadow.addShadowCaster(mm);mm.freezeWorldMatrix();mm.doNotSyncBoundingInfo=true;mm.isPickable=false});
+  flush(0);
+})();
+const bike=(x,z,c,e)=>{[-.52,.52].forEach(d=>{fin(B.CreateTorus("t",{diameter:.68,thickness:.07,tessellation:20},scene),"#33404a",x+d,.38,z,{rx:Math.PI/2});cyl("#c9d2d4",.05,.1,x+d,.33,z,{t:8})});
+  box(c,.75,.07,.06,x-.02,.62,z);box(c,.06,.55,.06,x-.2,.4,z);box(c,.06,.6,.06,x+.44,.42,z);box(c,.5,.07,.06,x-.28,.36,z);box("#33404a",.3,.08,.18,x-.22,.95,z);box("#33404a",.06,.06,.55,x+.42,1.02,z);if(e)box("#33404a",.12,.36,.12,x-.05,.42,z);box("#8d9aa0",.32,.24,.36,x+.68,.8,z)};
+(function station(){
+  const c=124;box("#8fcf7e",136,.4,60,c,-.5,30,{cast:false});box("#efe4d2",136,.42,2.6,c,-.42,-1.3,{cast:false});box("#6f7f88",136,.3,4,c,-.36,-4.6,{cast:false});box("#efe4d2",136,.42,1.6,c,-.42,-7.4,{cast:false});box("#9bd38a",136,.4,30,c,-.46,-23.2,{cast:false});
+  for(let x=58;x<192;x+=3)box("#f7f3e8",1.4,.02,.12,x,-.06,-4.6,{cast:false});for(let i=0;i<6;i++)box("#fffdf5",2.4,.02,.42,139,-.06,-6.2+i*.65,{cast:false});
+  [[96,28,11],[112,34,15],[134,36,12],[152,29,14]].forEach(([x,z,q],i)=>soft(i%2?"#79bd7c":"#68b07a",q*2.2,q*1.1,q*1.5,x,0,z,{n:2.2,cast:false}));
+  [[93.5,4.5,"#e9ddc6"],[156,7,"#cfe3d3"]].forEach(([x,ht,k])=>{house(x,5,ht,6,k,"#5a6f7a");for(let f=0;f<Math.floor(ht/2);f++)[-1.3,0,1.3].forEach(d=>box("#8fcfe0",.8,.9,.06,x+d,.9+f*2,.18))});
+  /* konbini */
+  room(98,108,"#f2f5f4","#ffffff","#2f9e6e");board("みなとマート",103,5.4,"#2f9e6e");box("#f2b84b",10.3,.16,.52,103,3.2,8.1);
+  desk(103.4,5,"#e9efee","#ffffff");box("#33505c",.42,.34,.08,104.35,1.2,5.3);box("#33505c",.28,.12,.24,104.35,1.1,5.05);
+  box("#f7ead0",.9,.55,.6,105.4,1.1,5.25);box("#e2452f",.92,.12,.62,105.4,1.65,5.25);["#c9853f","#d9a066","#b86f2e"].forEach((k,i)=>soft(k,.2,.14,.2,105.12+i*.28,1.24,4.98));
+  [102.4,103.5].forEach(x=>{box("#dfe7e8",.85,.5,.5,x,1.35,7.7);box("#33404a",.52,.34,.04,x-.1,1.43,7.43)});box("#c9d2d4",6,1.3,.6,103.6,0,7.7);solid(98,7.2,108,8.2);
+  box("#dfe7e8",.7,2.1,4,98.55,0,4.6);for(let f=0;f<3;f++)for(let i=0;i<9;i++)cyl(["#4fa35f","#d63a2f","#f2b84b","#3b78b8","#fff"][(i+f)%5],.09,.36,98.96,.45+f*.55,2.95+i*.42,{t:8});solid(98,2.4,99.1,6.8);
+  box("#dfe7e8",.7,1.2,2.6,100.6,0,2.6);for(let f=0;f<2;f++)for(let i=0;i<6;i++)box(["#f2b84b","#f3a9bd","#8fcfe0","#9bd0a4"][(i+f)%4],.8,.24,.3,100.6,.35+f*.42,1.6+i*.4);solid(100.1,1.2,101.1,4);
+  box("#f3f6f6",.9,1.1,.7,107.2,0,3);box("#33505c",.5,.4,.06,107.2,1.2,2.9,{rx:.3});solid(106.7,2.5,107.8,3.5);
+  /* bike shop */
+  room(110,118.4,"#e3ddd2","#eaf3f7","#d8744a");board("みなとサイクル",114.2,4.8,"#d8744a");
+  bike(111.7,6.9,"#3b78b8");bike(113.7,6.9,"#4fa35f");bike(112.6,4.9,"#d63a2f",1);solid(110,6.3,114.8,8.2);solid(111.5,4.4,113.9,5.3);
+  desk(116.6,2.6,"#b98a5a","#fffaf0");box("#33505c",.36,.3,.08,117.4,1.2,5.3);[0,1,2].forEach(i=>fin(B.CreateTorus("t",{diameter:.8,thickness:.08,tessellation:20},scene),"#33404a",115.3+i*1.05,2.5,7.9,{rx:Math.PI/2}));["#ffffff","#f2b84b","#3b78b8"].forEach((k,i)=>soft(k,.42,.3,.5,115.5+i*.75,1.5,7.75,{n:2.6}));box("#d9b98c",2.6,.08,.5,116.3,1.3,7.75);solid(115,7.3,118.4,8.2);
+  /* koban */
+  house(121.8,4,3,5,"#f3efe6","#5a6f7a");sign("交番",1.7,.7,121.8,2.6,.14,"#27477a","#fff");box("#33404a",1.3,1.9,.06,121.8,0,.18);soft("#d63a2f",.34,.34,.34,121.8,3.55,.1,{n:2.2});box("#f2c84b",.5,.5,.06,120.5,1.4,.17);
+  /* city hall */
+  room(125.4,137.6,"#e8ebe6","#f7f3ea","#4d6fa8");board("みなと市役所",131.5,5.4,"#4d6fa8");
+  desk(132.8,7.6,"#c98f58","#fffaf0");[["1","住民票",130.2],["2","保険・年金",132.7],["3","マイナンバー",135.3]].forEach(([n,t,x])=>sign(n+" "+t,2.1,.5,x,2.75,7.93,n==="3"?"#d63a2f":"#4d6fa8","#fff"));
+  [130.2,132.7].forEach(x=>{box("#33505c",.5,.36,.07,x+.7,1.2,5.4);box("#d9e6ea",.05,.7,.8,x+1.25,1.1,5.2)});
+  box("#f3f6f6",.55,1.25,.45,126.7,0,1.3);box("#4d6fa8",.4,.3,.05,126.7,.8,1.06);sign("番号札",.9,.36,126.7,1.6,1.05,"#4d6fa8","#fff");solid(126.3,1,127.2,1.6);
+  bench("#d8b25c",129.6,2.4);bench("#d8b25c",132.6,2.4);box("#f3f6f6",1.1,1.2,.5,127.2,0,7.5);["#d63a2f","#4fa35f","#3b78b8"].forEach((k,i)=>box(k,.26,.36,.04,126.85+i*.34,1.25,7.4));solid(126.4,7,128,8.2);
+  /* station */
+  room(140,150.4,"#dfe3e4","#f3f6f6","#33505c");board("みなと駅",145.2,4,"#33505c");
+  desk(142.3,3,"#9fb4bd","#ffffff");sign("駅事務室",1.5,.46,142.3,2.75,7.93,"#33505c","#fff");sign("運行情報\n約40分の遅れ",3.2,1.1,147.2,2.5,7.92,"#22282c","#ffb74d");
+  [145,146.3,147.6,148.9].forEach((x,i)=>{box("#c9d2d4",.34,1,1.5,x,0,5.4);box(i%2?"#4fa35f":"#3b78b8",.26,.05,.4,x,1,4.95);solid(x-.3,4.5,x+.3,6.3)});solid(144.8,5.6,150,6.2);
+  box("#33505c",.9,1.7,.5,149.5,0,2);box("#9ed8ea",.6,.45,.05,149.5,.95,1.73);solid(149,1.7,150,2.4);
+  /* street furniture */
+  [109,138.8].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
+  [100,107,116,127,134,146].forEach((x,i)=>{cyl("#8b6647",.13,1.3,x,0,-7.5,{t:8});soft(i%2?"#5cab63":"#e9a24a",1.5,1.4,1.5,x,1.85,-7.5,{n:2.7});solid(x-.3,-7.8,x+.3,-7.2)});
+  flush(1);
+})();
+const car=(x,z,c)=>{soft(c,3.1,.72,1.5,x,.62,z,{n:7});soft(c,1.75,.7,1.34,x-.15,1.18,z,{n:6});soft("#33505c",1.62,.42,1.37,x-.15,1.24,z,{n:7});[-.95,.95].forEach(d=>[-.62,.62].forEach(e=>fin(B.CreateCylinder("w",{diameter:.62,height:.26,tessellation:18},scene),"#2a3136",x+d,.31,z+e,{rx:Math.PI/2})));[-.45,.45].forEach(e=>soft("#fff4c8",.08,.18,.26,x+1.53,.7,z+e));box("#ffffff",.04,.2,.42,x+1.55,.42,z)};
+(function harbor(){
+  const c=244;box("#8fcf7e",136,.4,60,c,-.5,30,{cast:false});box("#efe4d2",136,.42,2.6,c,-.42,-1.3,{cast:false});box("#6f7f88",136,.3,4,c,-.36,-4.6,{cast:false});box("#efe4d2",136,.42,1.6,c,-.42,-7.4,{cast:false});box("#d9d3c6",136,.75,.45,c,0,-8.4);box("#2ea3b7",136,.2,30,c,-1.5,-23.6,{cast:false});
+  for(let x=178;x<312;x+=3)box("#f7f3e8",1.4,.02,.12,x,-.06,-4.6,{cast:false});
+  [[216,28,12],[236,35,14],[256,29,13],[274,34,15]].forEach(([x,z,q],i)=>soft(i%2?"#68b07a":"#79bd7c",q*2.2,q*1.1,q*1.5,x,0,z,{n:2.2,cast:false}));
+  [[212.5,5,"#cfe3d3"],[277,6,"#e9ddc6"]].forEach(([x,ht,k])=>{house(x,5,ht,6,k,"#5a6f7a");for(let f=0;f<Math.floor(ht/2);f++)[-1.3,0,1.3].forEach(d=>box("#8fcfe0",.8,.9,.06,x+d,.9+f*2,.18))});
+  /* car dealer */
+  room(218,234,"#c3c9cb","#fdf6e6","#c0392f");board("みなと中古車センター",226,7,"#c0392f");
+  car(221.2,5.7,"#f2b84b");car(225.8,5.7,"#8fcfe0");solid(219.3,4.7,227.8,6.8);sign("支払総額\n68万円",1.7,.85,221.2,2.55,7.9,"#fff","#c0392f");sign("支払総額\n95万円",1.7,.85,225.8,2.55,7.9,"#fff","#c0392f");
+  desk(231.2,3.2,"#b98a5a","#fffaf0");box("#33505c",.42,.34,.08,232.3,1.2,5.3);["#d63a2f","#f2b84b","#3b78b8","#4fa35f"].forEach((k,i)=>{cyl("#c9d2d4",.03,2.6,219+i*4.9,0,.35,{t:6});box(k,.9,.55,.04,219.48+i*4.9,2,.35)});[219,223.9,228.8,233.7].forEach(x=>solid(x-.15,.2,x+.15,.5));
+  /* police station */
+  room(237.5,248,"#e6e9ea","#f3f6f8","#27477a");board("みなと警察署",242.7,5,"#27477a");soft("#f2c84b",.5,.5,.1,242.7,2.95,7.9,{n:2.6});
+  desk(243.4,6.4,"#8d9aa0","#ffffff");sign("車庫証明",1.7,.5,241.8,2.4,7.93,"#27477a","#fff");sign("落とし物",1.7,.5,245,2.4,7.93,"#27477a","#fff");box("#33505c",.42,.34,.08,245.6,1.2,5.4);bench("#9fb4bd",241,2.6);box("#f3f6f6",1.1,1.2,.5,239,0,7.5);solid(238,7,240,8.2);
+  /* transport office */
+  room(252,266,"#e8ebe6","#f7f3ea","#4d6fa8");board("みなと運輸支局",259,5.6,"#4d6fa8");
+  desk(259.6,10.4,"#c98f58","#fffaf0");[["1","書類・印紙",255.9],["2","登録申請",259.5],["3","ナンバー",263.2]].forEach(([n,t,x])=>sign(n+" "+t,2.1,.5,x,2.75,7.93,n==="3"?"#2d8a57":"#4d6fa8","#fff"));
+  bench("#d8b25c",254.6,2.4);bench("#d8b25c",258,2.4);[256.8,260.5].forEach(x=>box("#33505c",.5,.36,.07,x,1.2,5.4));["#ffffff","#ffffff","#f2d24b"].forEach((k,i)=>box(k,.55,.3,.04,263.9,1.12+i*.02,5.3-i*.08,{rx:.5}));
+  car(268.6,-3.7,"#f2b84b");solid(266.6,-4.9,270.6,-2.5);
+  [235.8,250].forEach(x=>{cyl("#a4a7a3",.12,6.5,x,0,-.35,{t:8});box("#a4a7a3",1.8,.1,.1,x,5.8,-.35);solid(x-.2,-.6,x+.2,-.1)});
+  [219,229,240,255,263].forEach((x,i)=>{cyl("#8b6647",.13,1.3,x,0,-7.5,{t:8});soft(i%2?"#5cab63":"#f3a9bd",1.5,1.4,1.5,x,1.85,-7.5,{n:2.7});solid(x-.3,-7.8,x+.3,-7.2)});
+  flush(2);
 })();
 
 const SPOTS={postDoor:[0,-1.2],ticket:[3.6,.35,0,1],waiting:[2.7,2.9,-1,1],counter:[-4.4,3.9,0,1],printer:[3.5,4.1,0,1],clerk:[-4.4,6.5,0,-1],home:[9.2,-1],phone:[8,1.4,.2,-1],
   scale:[-2.85,5.2,0,1],
   /* clinic and pharmacy. A 5th value of 1 means: sit down there */
   clinicDoor:[27,-1.2],reception:[24.3,3.95,0,1],reader:[25.7,3.95,0,1],clinicSeat:[25.7,2.32,0,-1,1],patient:[29.55,5.5,1,-.6,1],
-  pharmDoor:[38,-1.2],rxIn:[36.6,3.95,0,1],pharmSeat:[36.8,2.32,0,-1,1],rxOut:[39.4,3.95,0,1],pharmIn:[36.6,6.5,0,-1],shelf:[37.9,6.65,0,1],pharmOut:[39.4,6.5,0,-1]};
+  pharmDoor:[38,-1.2],rxIn:[36.6,3.95,0,1],pharmSeat:[36.8,2.32,0,-1,1],rxOut:[39.4,3.95,0,1],pharmIn:[36.6,6.5,0,-1],shelf:[37.9,6.65,0,1],pharmOut:[39.4,6.5,0,-1],
+  toEki:[42.9,-1.2],toUmi:[97,-1.2],toMinato:[151.2,-1.2],backEki:[217,-1.2],carDoor:[226,-1.2],carLook:[221.8,3,1,-.6],carGuy:[223.3,3,-1,-.6],carPay:[230.9,3.95,0,1],carIn:[230.9,6.5,0,-1],polDoor:[242.7,-1.2],polDesk:[242,3.95,0,1],polIn:[242,6.5,0,-1],polSeat:[241.4,2.32,0,-1,1],unDoor:[258,-1.2],un1:[255.9,3.95,0,1],un1In:[255.9,6.5,0,-1],un2:[259.5,3.95,0,1],un2In:[259.5,6.5,0,-1],un3:[263,3.95,0,1],un3In:[263,6.5,0,-1],unSeat:[258,2.32,0,-1,1],unCar:[265.7,-1.7,1,-.6],unCarMan:[267.2,-1.7,-1,-.6],bench:[-3.9,-7.5,0,1,1],
+  izDoor:[-12.4,-1.2],izIn:[-10.1,3.4,0,1],izHost:[-10,5.75,0,-1],izWait:[-8.6,2.1,-1,-.4,1],izSeat:[-16.25,3.2,1,-.55,1],izSeat2:[-13.75,3.2,-1,-.55,1],izServe:[-15,4.75,0,-1],izStreet:[-9.4,-1.5],
+  konDoor:[104,-1.2],konReg:[103,3.95,0,1],konShelf:[101.7,2.5,-1,0],konIn:[103,6.5,0,-1],konMicro:[103.4,6.7,0,1],
+  bikeDoor:[114.6,-1.2],bikeLook:[112,3.2,1,-.6],bikeGuy:[113.5,3.2,-1,-.6],bikePay:[116.3,3.95,0,1],bikeIn:[116.3,6.5,0,-1],bikeOut:[116.6,-1.5],
+  kobanDoor:[121.8,-1.2],copStart:[115.5,-1.4],copYou:[119.3,-1.4,1,-.6],copMe:[120.9,-1.4,-1,-.6],copTwo:[121.9,-.8,-1,-.6],copHome:[121,-.6,0,-1],copHome2:[123,-.6,0,-1],copGo:[126,-1.4],
+  cityDoor:[129.4,-1.2],cityTicket:[126.7,.4,0,1],citySeat:[132.8,2.32,0,-1,1],cityDesk:[134.9,3.95,0,1],cityIn:[134.9,6.5,0,-1],
+  ekiDoor:[143.4,-1.2],ekiDesk:[142.2,3.95,0,1],ekiIn:[142.2,6.5,0,-1],ekiPhone:[146.2,2.6,.3,-1]};
+const near4=(x,t=.38)=>[x+.4,-.1,.4,5.1,10.5,8.5,1.02,t];
 /* door = where the pin floats; name = shown when you walk up; shots = camera for a spot: [x, height, z, distance (tall, wide), beta, turn] */
-const PLACES={post:{door:"postDoor",name:"みなと町郵便局",shots:{counter:[-4.1,-.1,.4,5.1,10.5,8.5,1.02,.42]}},home:{door:"home",name:"うち"},
-  clinic:{door:"clinicDoor",name:"みなと内科クリニック",shots:{reception:[25,-.1,.4,5.1,10.5,8.5,1.02,.38],reader:[24.9,-.1,.4,5.1,10.5,8.5,1.02,.38],patient:[30.35,-.1,.3,5.5,9.5,7.6,1.1,0]}},
-  pharmacy:{door:"pharmDoor",name:"みなと薬局",shots:{rxIn:[36.9,-.1,.4,5.1,10.5,8.5,1.02,.38],rxOut:[39.2,-.1,.4,5.1,10.5,8.5,1.02,.3]}}};
+/* c = colour on the map, icon + en = map label */
+const PLACES={izakaya:{door:"izDoor",name:"居酒屋 ゆうなぎ",en:"Izakaya",icon:"🍢",c:"#7a2a1c",shots:{izIn:near4(-10.6,-.32),izWait:[-9.6,-.1,.3,2.6,10,8,1.05,-.2],izSeat:[-15,-.3,.3,3.3,11.6,7.8,1.08,0]}},
+  post:{door:"postDoor",name:"みなと町郵便局",en:"Post office",icon:"〒",c:"#d63a2f",shots:{counter:[-4.1,-.1,.4,5.1,10.5,8.5,1.02,.42]}},home:{door:"home",name:"うち",en:"Home",icon:"🏠",c:"#4a7fa5"},
+  clinic:{door:"clinicDoor",name:"みなと内科クリニック",en:"Clinic",icon:"🩺",c:"#2d8a78",shots:{reception:[25,-.1,.4,5.1,10.5,8.5,1.02,.38],reader:[24.9,-.1,.4,5.1,10.5,8.5,1.02,.38],patient:[30.35,-.1,.3,5.5,9.5,7.6,1.1,0]}},
+  pharmacy:{door:"pharmDoor",name:"みなと薬局",en:"Pharmacy",icon:"💊",c:"#4a7fa5",shots:{rxIn:[36.9,-.1,.4,5.1,10.5,8.5,1.02,.38],rxOut:[39.2,-.1,.4,5.1,10.5,8.5,1.02,.3]}},
+  konbini:{door:"konDoor",name:"みなとマート",en:"Konbini",icon:"🏪",c:"#2f9e6e",shots:{konReg:near4(103)}},
+  bike:{door:"bikeDoor",name:"みなとサイクル",en:"Bike shop",icon:"🚲",c:"#d8744a",shots:{bikeLook:[112.8,-.2,.3,3.6,10.6,7.8,1.08,0],bikePay:near4(116.2,-.35)}},
+  koban:{door:"kobanDoor",name:"交番の前",en:"Police box",icon:"👮",c:"#27477a",shots:{copYou:[120.6,-.3,.3,-1.3,11.4,8,1.1,0]}},
+  city:{door:"cityDoor",name:"みなと市役所",en:"City hall",icon:"🏛️",c:"#4d6fa8",shots:{cityDesk:near4(134.8)}},
+  station:{door:"ekiDoor",name:"みなと駅",en:"Station",icon:"🚉",c:"#33505c",shots:{ekiDesk:near4(142.2),ekiPhone:[146.2,-.1,.3,2.8,9.5,7.6,1.08,.1]}},
+  dealer:{door:"carDoor",name:"みなと中古車センター",en:"Car dealer",icon:"🚗",c:"#c0392f",shots:{carLook:[222.6,-.3,.3,3.4,11,8,1.08,0],carPay:near4(230.9,-.3)}},
+  police:{door:"polDoor",name:"みなと警察署",en:"Police station",icon:"🅿️",c:"#27477a",shots:{polDesk:near4(242)}},
+  unyu:{door:"unDoor",name:"みなと運輸支局",en:"Transport office",icon:"📋",c:"#4d6fa8",shots:{un1:near4(255.9),un2:near4(259.5),un3:near4(262.6,-.3),unCar:[266.8,-.3,.3,-1.8,11.6,8,1.08,0]}}};
+const blockAt=x=>x>190?2:x>70?1:0;let block=0;
 
 /* ============ PEOPLE ============ */
 const people=[];
@@ -219,8 +312,19 @@ const recep=person({skin:"#f6d3b0",hair:"#6b4530",top:"#f3a9bd",legs:"#5b5f78",l
 const doctor=person({skin:"#eec39b",hair:"#55565c",top:"#ffffff",legs:"#40464e",tie:"#4a7fa5",glasses:1});
 const pharm=person({skin:"#f3cda5",hair:"#1f2a38",top:"#ffffff",legs:"#6d5b52",tie:"#2d8a78"});
 const boy=person({skin:"#f3cda5",hair:"#2b2430",top:"#d8744a",legs:"#33547d",cap:"#4a7fa5",sit:1});boy.put(23.45,2.35,0,-1);
+const izst=person({skin:"#f3cda5",hair:"#26222b",top:"#27477a",legs:"#33404a",apron:"#f1ddb8"});
+const kenta=person({skin:"#f0c79c",hair:"#4a2f22",top:"#7a5ea8",legs:"#40464e"});
+const konb=person({skin:"#efc39a",hair:"#2b2430",top:"#2f9e6e",legs:"#40464e",tie:"#f2b84b"});
+const cop=person({skin:"#eec39b",hair:"#26222b",top:"#3a5f95",legs:"#1f2d45",tie:"#1f2d45",cap:"#1f2d45"});
+const cop2=person({skin:"#f3cda5",hair:"#3a2a22",top:"#3a5f95",legs:"#1f2d45",tie:"#1f2d45",cap:"#1f2d45"});
+const cityC=person({skin:"#f6d3b0",hair:"#2e2320",top:"#cfd8e6",legs:"#40464e",long:1});
+const eki=person({skin:"#f3cda5",hair:"#55565c",top:"#33505c",legs:"#22343c",tie:"#d63a2f",cap:"#33505c"});
+const bikeM=person({skin:"#e8b98c",hair:"#8d8d92",top:"#8fb7c9",legs:"#40464e",apron:"#d8744a"});
+const dealer=person({skin:"#f0c79c",hair:"#33261f",top:"#4a5568",legs:"#2d3440",tie:"#c0392f"});
+const polC=person({skin:"#f6d3b0",hair:"#26222b",top:"#3a5f95",legs:"#1f2d45",tie:"#1f2d45",long:1});
+const unyu=person({skin:"#eec39b",hair:"#6e6a68",top:"#dfe7e8",legs:"#40464e",tie:"#4d6fa8",glasses:1});
 /* staff go back to these spots whenever a scene ends */
-const NPC={clerk,recep,doctor,pharm},POST={clerk:[-4.4,6.5,0,-1],recep:[24.3,6.5,0,-1],doctor:[31.15,5.5,-1,-.6,1],pharm:[36.6,6.5,0,-1]};
+const NPC={clerk,recep,doctor,pharm,izst,kenta,konb,cop,cop2,city:cityC,eki,bike:bikeM,dealer,polC,unyu},POST={dealer:SPOTS.carIn,polC:SPOTS.polIn,unyu:SPOTS.un1In,izst:SPOTS.izHost,kenta:SPOTS.bench,konb:SPOTS.konIn,cop:SPOTS.copHome,cop2:SPOTS.copHome2,city:SPOTS.cityIn,eki:SPOTS.ekiIn,bike:SPOTS.bikeIn,clerk:[-4.4,6.5,0,-1],recep:[24.3,6.5,0,-1],doctor:[31.15,5.5,-1,-.6,1],pharm:[36.6,6.5,0,-1]};
 const settle=(p,q)=>{p.sit=!!q[4];p.r.position.y=q[4]?.14:0;if(q.length>2)p.look(q[2],q[3])};
 const home=()=>Object.entries(POST).forEach(([k,q])=>{NPC[k].put(q[0],q[1],q[2],q[3]);settle(NPC[k],q)});home();
 const gran=person({skin:"#f3cda5",hair:"#cfcfd4",top:"#8f6fb0",legs:"#6d5b52",sit:1});gran.put(1,2.35,0,-1);gran.r.position.y=.14;
@@ -232,8 +336,12 @@ const phone=new B.TransformNode("ph",scene);soft("#17323d",.07,.26,.14,0,0,0,{p:
 function putParcel(at){parcel.setEnabled(at!=="gone");you.hold=at==="you";plab.setEnabled(printed);
   if(at==="you"){parcel.parent=you.up;parcel.position.set(0,.2,-.42)}else{parcel.parent=null;if(at==="counter")parcel.position.set(-3.8,1.29,5.1);if(at==="scale")parcel.position.set(-2.85,1.41,5.25)}}
 let printed=false;
+/* shadows and drawing follow the block you are in */
+const dyn=()=>people.filter(p=>blockAt(p.r.position.x)===block).flatMap(p=>p.r.getChildMeshes()).concat(parcel.getChildMeshes(),Object.values(PROPS).flatMap(p=>p.t.getChildMeshes()));
+function relist(){shadow.getShadowMap().renderList=[...BLK[block].cast,...dyn()]}
+function setBlock(b){block=b;BLK.forEach((k,i)=>k.all.forEach(m=>m.setEnabled(i===b)));sun.position.x=BLK[b].cx-14;relist()}
 /* small things: {prop:"card", at:"you" | a SURF name | "gone"} */
-const SURF={desk:[25,1.1,5],reader:[25.8,1.2,5.1],rxDesk:[37.4,1.1,5],outDesk:[40.1,1.1,5]}, PROPS={};
+const SURF={carDesk:[230.1,1.1,4.95],polTop:[242.7,1.1,4.95],un1Top:[256.5,1.1,4.95],un2Top:[260.1,1.1,4.95],un3Top:[262.2,1.1,4.95],sealDesk:[135.5,1.1,4.95],izTable:[-15,.79,3.05],konDesk:[103.6,1.1,4.95],bikeDesk:[116.6,1.1,4.95],cityDesk:[135.4,1.1,4.95],ekiDesk:[142.7,1.1,4.95],desk:[25,1.1,5],reader:[25.8,1.2,5.1],rxDesk:[37.4,1.1,5],outDesk:[40.1,1.1,5]}, PROPS={};
 const thing=(n,dx,parts)=>{const t=new B.TransformNode(n,scene);parts.forEach(([c,w,h,d,x,y,z])=>{const m=soft(c,w,h,d,x,y,z,{p:t,n:9,s:4});shadow.addShadowCaster(m,false);m.isPickable=false});t.setEnabled(false);PROPS[n]={t,dx}};
 thing("card",0,[["#f3a9bd",.34,.03,.22,0,.02,0],["#ffffff",.1,.032,.12,-.08,.022,0]]);
 thing("form",0,[["#b67a48",.42,.03,.54,0,.015,0],["#ffffff",.36,.03,.46,0,.03,-.02],["#8d9aa0",.16,.05,.06,0,.04,.23]]);
@@ -242,12 +350,26 @@ thing("letter",.36,[["#f2dfae",.5,.04,.3,0,.02,0],["#d63a2f",.1,.045,.1,.15,.022
 thing("book",-.3,[["#5cab63",.3,.05,.4,0,.025,0],["#ffffff",.2,.052,.1,0,.027,.08]]);
 thing("meds",.1,[["#ffffff",.42,.5,.2,0,.25,0],["#4a7fa5",.3,.1,.21,0,.33,0]]);
 thing("spray",.42,[["#ffffff",.16,.24,.16,0,.12,0],["#4a7fa5",.09,.16,.09,0,.3,0]]);
+thing("beer",-.38,[["#f2b84b",.17,.24,.17,0,.12,0],["#ffffff",.18,.09,.18,0,.27,0]]);
+thing("beer2",.38,[["#f2b84b",.17,.24,.17,0,.12,0],["#ffffff",.18,.09,.18,0,.27,0]]);
+thing("tea",-.38,[["#8a5a2e",.15,.28,.15,0,.14,0]]);
+thing("otoshi",-.1,[["#27477a",.24,.09,.24,0,.045,-.2],["#9bd0a4",.16,.07,.16,0,.1,-.2]]);
+thing("food",.05,[["#ffffff",.62,.05,.4,0,.025,.16],["#c9853f",.18,.15,.18,-.16,.1,.16],["#b86f2e",.18,.15,.18,.03,.1,.2],["#c9853f",.17,.14,.17,.19,.1,.12],["#4fa35f",.12,.09,.12,.05,.08,.03]]);
+thing("bento",-.15,[["#33404a",.5,.1,.34,0,.05,0],["#ffffff",.2,.04,.26,-.12,.11,0],["#c9853f",.2,.06,.14,.12,.12,.05],["#4fa35f",.18,.05,.09,.12,.11,-.09]]);
+thing("drink",.28,[["#4fa35f",.13,.34,.13,0,.17,0],["#ffffff",.08,.06,.08,0,.36,0]]);
+thing("slip",0,[["#ffffff",.5,.02,.24,0,.015,0],["#f3a9bd",.14,.022,.2,.16,.017,0]]);
+thing("stickers",.35,[["#f2b84b",.24,.02,.2,0,.015,0],["#ffffff",.16,.022,.06,0,.017,.03]]);
+thing("proof",.1,[["#ffffff",.26,.02,.36,0,.015,0],["#d63a2f",.18,.022,.05,0,.017,.09]]);
+thing("bag",0,[["#0f7f8c",.44,.46,.24,0,.23,0],["#0c6570",.3,.2,.27,0,.16,0]]);
+thing("papers",0,[["#ffffff",.36,.05,.48,0,.03,0],["#3b78b8",.37,.052,.07,0,.031,.2],["#d63a2f",.09,.056,.09,.1,.033,-.15]]);
+thing("seal",.36,[["#7a2a1c",.09,.26,.09,0,.13,0],["#d63a2f",.26,.05,.18,.18,.025,0]]);
+thing("plate",.1,[["#ffffff",.6,.05,.32,0,.03,0],["#2d8a57",.4,.056,.1,0,.032,-.03]]);
 function putThing(n,at){const {t,dx}=PROPS[n];t.setEnabled(at!=="gone");PROPS[n].at=at;if(at==="you"){t.parent=you.up;t.position.set(0,.14,-.44);t.rotation.x=n==="meds"?0:.5}else{t.parent=null;t.rotation.x=0;const s=SURF[at];if(s)t.position.set(s[0]+dx,s[1],s[2])}
   you.hold=Object.values(PROPS).some(p=>p.at==="you")}
 
 /* ============ WALKING: a small grid + A* ============ */
-const X0=-22,X1=44,Z0=-8,Z1=8.5,C=.4,NX=Math.ceil((X1-X0)/C),NZ=Math.ceil((Z1-Z0)/C),R=.28;
-const free=new Uint8Array(NX*NZ);for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;free[j*NX+i]=!solids.some(s=>x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)&&!(z>0&&!(x>-6.5&&x<4.5)&&!(x>6.4&&x<12)&&!(x>22&&x<33)&&!(x>34&&x<42))?1:0}
+const X0=-22,X1=272,Z0=-8,Z1=8.5,C=.4,NX=Math.ceil((X1-X0)/C),NZ=Math.ceil((Z1-Z0)/C),R=.28;
+const free=new Uint8Array(NX*NZ);for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;free[j*NX+i]=!solids.some(s=>x>s[0]-R&&x<s[2]+R&&z>s[1]-R&&z<s[3]+R)&&BLK.some(k=>x>k.lo&&x<k.hi)&&!(z>0&&!ROOMS.some(q=>x>q[0]&&x<q[1])&&!(x>-6.5&&x<4.5)&&!(x>6.4&&x<12))?1:0}
 const cell=(x,z)=>{let i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);i=Math.max(0,Math.min(NX-1,i));j=Math.max(0,Math.min(NZ-1,j));if(free[j*NX+i])return j*NX+i;let b=-1,bd=1e9;for(let k=0;k<free.length;k++)if(free[k]){const d=(k%NX-i)**2+(Math.floor(k/NX)-j)**2;if(d<bd){bd=d;b=k}}return b};
 const ctr=k=>[X0+(k%NX+.5)*C,Z0+(Math.floor(k/NX)+.5)*C];
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(C/3));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n,k=Math.floor((z-Z0)/C)*NX+Math.floor((x-X0)/C);if(!free[k])return false}return true};
@@ -266,50 +388,80 @@ async function clip(k){if(bufs[k])return bufs[k];const s=window.VOICES&&VOICES[k
 function chain(via){const a=ac,g=a.createGain();if(via==="room"||!via){g.connect(a.destination);return g}
   const h=a.createBiquadFilter(),l=a.createBiquadFilter();h.type="highpass";l.type="lowpass";h.frequency.value=via==="phone"?380:260;l.frequency.value=via==="phone"?3100:4200;h.Q.value=.9;g.connect(h);h.connect(l);l.connect(a.destination);
   if(via==="phone")g.gain.value=1.5;else{const d=a.createDelay(.5),f=a.createGain();d.delayTime.value=.11;f.gain.value=.28;l.connect(d);d.connect(f);f.connect(d);f.connect(a.destination)}return g}
-function stopVoice(){if(cur){const c=cur;cur=null;try{c.src.stop()}catch(e){}c.done()}}
-async function speak(line,sc,who){stopVoice();const c=sc.cast[line.who],t=plain(line.ja);let b=null;try{b=await clip(c.voice+"|"+t)}catch(e){}
-  if(run&&run.dead&&who!==false)return;const p=who||null;if(p)p.talk=true;
-  if(!b)await new Promise(r=>setTimeout(r,900+t.length*130));
+/* slower speech at the same pitch: overlap-add with a small search for the best-matching slice (WSOLA) */
+const RATES=[1,.8,.6], rateName=v=>v===1?"Speed 1×":"Speed "+v+"×";
+function stretch(b,rate){const x=b.getChannelData(0),sr=b.sampleRate,H=Math.round(sr*.02),N=H*2,W=Math.round(sr*.009),L=Math.floor(x.length/rate),y=new Float32Array(L+N),w=new Float32Array(N);
+  for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/N);let prev=0;
+  for(let o=0,f=0;o<L;o+=H,f++){let s=Math.round(o*rate);if(f){const want=prev+H;let best=-1e9,at=s;for(let d=-W;d<=W;d+=3){const c=s+d;if(c<0||c+H>=x.length||want+H>=x.length)continue;let q=0,e=1e-6;for(let i=0;i<H;i+=6){q+=x[want+i]*x[c+i];e+=x[c+i]*x[c+i]}q/=Math.sqrt(e);if(q>best){best=q;at=c}}s=at}
+    for(let i=0;i<N;i++){const v=x[s+i];if(v!==undefined)y[o+i]+=v*(f||i>=H?w[i]:1)}prev=s}
+  const out=audio().createBuffer(1,y.length,sr);out.getChannelData(0).set(y);return out}
+const slow=new Map();function paced(k,b){const v=S.rate||1;if(v===1)return b;const n=k+"@"+v;if(!slow.has(n)){if(slow.size>15)slow.delete(slow.keys().next().value);slow.set(n,stretch(b,v))}return slow.get(n)}
+let seq=0;
+function stopVoice(){seq++;if(cur){const c=cur;cur=null;try{c.src.stop()}catch(e){}c.done()}}
+const packs={};
+function voices(sc){return Promise.all([sc.id,...(sc.uses||[])].map(n=>packs[n]||(packs[n]=fetch("voices/"+n+".json?v="+VER).then(q=>{if(!q.ok)throw 0;return q.json()}).then(o=>{Object.assign(window.VOICES=window.VOICES||{},o)}).catch(()=>{delete packs[n]}))))}
+async function speak(line,sc,who){stopVoice();const my=seq,c=sc.cast[line.who],t=plain(line.ja),key=c.voice+"|"+t;let b=null;try{b=await clip(key);if(b)b=paced(key,b)}catch(e){}
+  if(my!==seq)return;const p=who||null;if(p)p.talk=true;
+  if(!b)await new Promise(r=>setTimeout(r,(900+t.length*130)/(S.rate||1)));
   else await new Promise(r=>{const s=audio().createBufferSource();s.buffer=b;s.connect(chain(c.via));cur={src:s,done:r};s.onended=()=>{if(cur&&cur.src===s)cur=null;r()};s.start();setTimeout(r,b.duration*1000+1500)});
   if(p)p.talk=false}
 function tone(f,t0,d,v=.12,type="sine"){const a=ac,o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+Math.max(.02,d-.05));g.gain.exponentialRampToValueAtTime(.0008,t+d+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.2)}
 function sfx(n){audio();if(n==="chime"){[659,523,784].forEach((f,i)=>tone(f,i*.28,.3,.13));return 1100}if(n==="beep"){tone(1980,0,.09,.1);tone(2640,.13,.16,.1);return 500}
   if(n==="ticket"){tone(880,0,.08,.1);for(let i=0;i<5;i++)tone(180+i*9,.2+i*.05,.03,.05,"square");return 700}if(n==="print"){for(let i=0;i<14;i++)tone(150+(i%3)*30,i*.1,.05,.045,"square");return 1700}
   if(n==="ring"){[0,1.9].forEach(t=>tone(400,t,.95,.09));[0,1.9].forEach(t=>tone(416,t,.95,.09));return 3300}if(n==="pickup"){tone(300,0,.04,.1,"square");return 350}if(n==="hangup"){[0,.45,.9].forEach(t=>tone(400,t,.22,.08));return 1500}
-  if(n==="hold"){[523,659,784,1047,784,659,698,880,1047,880,784,659].forEach((f,i)=>tone(f,i*.24,.2,.06,"triangle"));return 3300}if(n==="thud"){tone(110,0,.06,.25);return 250}return 0}
+  if(n==="door"){[784,659,880,784].forEach((f,i)=>tone(f,i*.17,.22,.08,"triangle"));return 900}if(n==="micro"){tone(120,0,1.5,.05,"square");[0,.3,.6].forEach(t=>tone(1760,1.7+t,.14,.08));return 2500}if(n==="hold"){[523,659,784,1047,784,659,698,880,1047,880,784,659].forEach((f,i)=>tone(f,i*.24,.2,.06,"triangle"));return 3300}if(n==="thud"){tone(110,0,.06,.25);return 250}return 0}
 
+const VER=document.querySelector('script[src*="?v="]').getAttribute("src").split("?v=")[1];
 /* ============ PLAYING A SCENE ============  one runner; everything waits through hold(), so Pause / Next / Leave always work */
 let run=null,near=null;
-function hold(r,ms){return new Promise(ok=>{const tk=()=>{if(r.dead||r.skip){r.skip=false;r.tick=null;$("bar").firstChild.style.transform="scaleX(0)";ok();return}if(!r.paused){r.el+=Math.min(100,performance.now()-r.last)}r.last=performance.now();
+function hold(r,ms){return r.fast?Promise.resolve():new Promise(ok=>{const tk=()=>{if(r.dead||r.skip){r.skip=false;r.tick=null;$("bar").firstChild.style.transform="scaleX(0)";ok();return}if(!r.paused){r.el+=Math.min(100,performance.now()-r.last)}r.last=performance.now();
     if(r.showBar)$("bar").firstChild.style.transform=`scaleX(${isFinite(ms)?Math.max(0,1-r.el/ms):1})`;if(r.el>=ms){r.tick=null;ok()}else r.tick=setTimeout(tk,40)};r.el=0;r.last=performance.now();r.skip=false;tk()})}
 async function whilePaused(r){while(r.paused&&!r.dead)await new Promise(k=>setTimeout(k,80))}
 const GAPS=[["Short",.7],["Normal",1],["Long",1.6],["Wait for me",Infinity]];
-async function play(sc,mode){
-  audio();closeSheet();if(run)stop();printed=false;const r=run={sc,mode,flags:new Set(),dead:false,paused:false,n:0,log:[]};r.total=0;
-  const sp=SPOTS[sc.start];settle(you,[0,0]);you.put(sp[0],sp[1],sp[2]||0,sp[3]||1);phone.setEnabled(sc.place==="home");you.call=sc.place==="home";yaw=0;
-  $("hint").hidden=true;$("bM").hidden=true;snap=true;$("tP").textContent="Pause";
+async function play(sc,mode,re){
+  audio();closeSheet();if(run)stop();printed=false;const r=run={sc,mode,flags:new Set(),dead:false,paused:false,n:0,log:[],trace:re&&re.target>0?re.trace:[],tp:0,target:re?re.target:0,fast:!!re&&re.target>0,inn:false};Object.entries(S.mem||{}).forEach(([k,v])=>v.forEach(f=>r.flags.add(k+"."+f)));
+  $("bT").hidden=true;if(!re){show({name:"",en:"Getting the voices ready…",force:1});await Promise.race([voices(sc),new Promise(k=>setTimeout(k,9000))]);if(r.dead)return;$("talk").hidden=true}
+  const sp=SPOTS[sc.start];settle(you,[0,0]);setBlock(blockAt(sp[0]));you.put(sp[0],sp[1],sp[2]||0,sp[3]||1);phone.setEnabled(sc.place==="home");you.call=sc.place==="home";if(!re)yaw=0;
+  $("hint").hidden=true;$("bM").hidden=true;if(!re)snap=true;$("tP").textContent="Pause";
   await steps(sc.steps,r);if(r.dead)return;
-  S.done[sc.id]=(S.done[sc.id]||0)+1;save();stop();script(sc,r.log,mode)}
-function stop(){if(!run)return;const near0=run.sc.place;run.dead=true;run=null;stopVoice();$("talk").hidden=true;$("hint").hidden=false;$("bM").hidden=false;people.forEach(p=>{p.talk=false;p.act=null});home();if(you.sit){settle(you,[0,0]);const q=SPOTS[PLACES[near0].door];you.put(q[0],q[1],0,-1)}you.path=[];Object.keys(PROPS).forEach(k=>putThing(k,"gone"));you.call=false;phone.setEnabled(false);printed=false;putParcel("gone")}
+  S.done[sc.id]=(S.done[sc.id]||0)+1;(S.mem=S.mem||{})[sc.id]=[...r.flags].filter(f=>!f.includes("."));save();stop();script(sc,r.log,mode)}
+function stop(){if(!run)return;const near0=run.sc.place;run.dead=true;run=null;stopVoice();$("talk").hidden=true;$("hint").hidden=false;$("bM").hidden=false;$("bT").hidden=false;people.forEach(p=>{p.talk=false;p.act=null});home();if(you.sit){settle(you,[0,0]);const q=SPOTS[PLACES[near0].door];you.put(q[0],q[1],0,-1)}you.path=[];Object.keys(PROPS).forEach(k=>putThing(k,"gone"));relist();you.call=false;phone.setEnabled(false);printed=false;putParcel("gone")}
+/* a stop = a line, or a choice the learner makes. True while we are still rewinding past it. */
+function passing(r){r.inn=true;if(r.fast&&r.n<r.target){r.n++;r.inn=false;return true}if(r.fast){r.fast=false;r.trace.length=r.tp}r.n++;return false}
+/* every decision is remembered in order, so a rewind takes the same road */
+const auto=(r,f)=>{if(r.fast)return r.trace[r.tp++];const k=f();r.trace.push(k);r.tp++;return k};
+async function pickOne(r,q,list,two){if(passing(r))return r.trace[r.tp++];const k=await ask(r,q,list,two);if(!r.dead){r.trace.push(k);r.tp++;r.inn=false}return k}
+function back(){const r=run;if(!r||!r.n)return;audio();const re={trace:r.trace.slice(),target:Math.max(0,r.inn?r.n-2:r.n-1)},k=r.pick;play(r.sc,r.mode,re);if(k)k(0)}
 const npcOf=(sc,w)=>w==="you"?you:(NPC[sc.cast[w].npc]||null);
-function show(o){const t=$("talk");t.hidden=false;t.classList.toggle("you",!!o.you);$("whoN").textContent=o.name||"";$("cnt").textContent=o.cnt||"";$("ja").innerHTML=o.ja||"";$("ja").hidden=!o.ja;$("en").textContent=o.en||"";$("en").className=o.cue?"cue":"";$("en").hidden=!(o.en&&(S.en||o.force));$("opts").innerHTML="";$("bar").hidden=!o.bar;$("tN").textContent=o.next||"Next";$("tN").hidden=!!o.pick;$("tR").disabled=!o.line;$("tR").style.opacity=o.line?1:.4;if(run){run.line=o.line||null;run.showBar=!!o.bar}}
+function show(o){const t=$("talk");t.hidden=false;t.classList.toggle("you",!!o.you);$("whoN").textContent=o.name||"";$("ja").innerHTML=o.ja||"";$("ja").hidden=!o.ja;$("en").textContent=o.en||"";$("en").className=o.cue?"cue":"";$("en").hidden=!(o.en&&(S.en||o.force));$("opts").innerHTML="";$("opts").className="";$("bar").hidden=!o.bar;$("tN").textContent=o.next||"Next";$("tN").hidden=!!o.pick;$("tR").disabled=!o.line;$("tR").style.opacity=o.line?1:.4;if(run){run.line=o.line||null;run.showBar=!!o.bar}}
+const ask=(r,q,list,two)=>{show({you:1,name:"Your choice",en:q||"What will you do?",force:1,cue:1,pick:1});$("opts").className=two?"two":"";return new Promise(ok=>{r.pick=ok;list.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.en;b.onclick=()=>{audio();ok(i)};$("opts").append(b)})}).then(k=>{r.pick=null;return k})};
 async function steps(list,r){const sc=r.sc;
   for(const s of list){if(r.dead)return;await whilePaused(r);if(r.dead)return;
-    if(s.go){const p=npcOf(sc,s.go),q=SPOTS[s.to];settle(p,[0,0]);p.path=route(p.r.position.x,p.r.position.z,q[0],q[1]);p.path.push([q[0],q[1]]);$("talk").hidden=!$("ja").hidden;let g=0;while(p.path.length&&!r.dead&&g++<400)await new Promise(k=>setTimeout(k,50));if(r.dead)return;p.r.position.x=q[0];p.r.position.z=q[1];settle(p,q)}
-    else if(s.prop){s.prop==="parcel"?putParcel(s.at):putThing(s.prop,s.at)} else if(s.sfx){if(s.sfx==="print")printed=true;await hold(r,sfx(s.sfx))} else if(s.wait){await hold(r,s.wait)} else if(s.set)r.flags.add(s.set)
+    if(s.go){const p=npcOf(sc,s.go),q=SPOTS[s.to];if(r.fast){p.put(q[0],q[1],q[2],q[3]);settle(p,q);continue}settle(p,[0,0]);p.path=route(p.r.position.x,p.r.position.z,q[0],q[1]);p.path.push([q[0],q[1]]);$("talk").hidden=!$("ja").hidden;let g=0;while(p.path.length&&!r.dead&&g++<400)await new Promise(k=>setTimeout(k,50));if(r.dead)return;p.r.position.x=q[0];p.r.position.z=q[1];settle(p,q)}
+    else if(s.prop){s.prop==="parcel"?putParcel(s.at):putThing(s.prop,s.at)} else if(s.sfx){if(s.sfx==="print")printed=true;if(!r.fast)await hold(r,sfx(s.sfx))} else if(s.wait){await hold(r,s.wait)} else if(s.set)r.flags.add(s.set)
     else if(s.if){if(r.flags.has(s.if))await steps(s.steps,r)}
-    else if(s.say){show({name:"",en:s.say,force:1,cue:1});await hold(r,1700)}
-    else if(s.choice){let k=0;if(r.mode==="act"){show({you:1,name:"Your choice",en:"What will you do?",force:1,cue:1,pick:1});k=await new Promise(ok=>{r.pick=ok;s.choice.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.en;b.onclick=()=>{audio();ok(i)};$("opts").append(b)})});r.pick=null}if(r.dead)return;await steps(s.choice[k].steps,r)}
+    else if(s.say){if(r.fast)continue;show({name:"",en:s.say,force:1,cue:1});await hold(r,1700)}
+    else if(s.unless){if(!r.flags.has(s.unless))await steps(s.steps,r)}
+    else if(s.rand){await steps(s.rand[auto(r,()=>Math.floor(Math.random()*s.rand.length))],r)}
+    else if(s.use){await steps(SHARED[s.use],r)}
+    else if(s.put){const p=npcOf(sc,s.put),q=SPOTS[s.to];p.put(q[0],q[1],q[2]||0,q[3]||-1);settle(p,q);relist()}
+    else if("phone" in s){you.call=!!s.phone;phone.setEnabled(!!s.phone)}
+    else if(s.choice){const k=s.setup||r.mode==="act"?await pickOne(r,s.q,s.choice):0;if(r.dead)return;await steps(s.choice[k].steps,r)}
+    else if(s.hub){let left=[...s.hub],n=0;while(!r.dead){const list=[...left,s.out],k=r.mode==="act"?await pickOne(r,s.q,list,1):(n<2&&left.length?0:list.length-1);if(r.dead)return;await steps(list[k].steps,r);if(k===list.length-1)break;left.splice(k,1);n++}}
     else if(s.ja)await line(s,r)}}
-async function line(s,r){const sc=r.sc,me=s.who==="you",p=npcOf(sc,s.who),name=sc.cast[s.who].name;r.log.push(s);r.skip=false;
+async function line(s,r){const sc=r.sc,me=s.who==="you",p=npcOf(sc,s.who),name=sc.cast[s.who].name;r.log.push(s);if(passing(r)){r.inn=false;return}r.skip=false;
   if(me&&r.mode==="act"){ /* your turn: English cue, time to say it, then the model answer */
     show({you:1,name:"Your turn. Say it aloud",en:s.en,force:1,cue:1,bar:1,next:"Show it"});you.do("think");
     await hold(r,(2600+kana(s.ja).length*210)*GAPS[S.gap][1]);if(r.dead)return;you.act=null}
   show({you:me,name,ja:ruby(s.ja),en:s.en,line:s});if(s.act&&p)p.do(s.act);else if(p&&!me)p.do("lean");
   r.again=false;do{r.again=false;await speak(s,sc,p);if(r.dead)return;await whilePaused(r)}while(r.again&&!r.dead);
   if(!r.skip)await hold(r,me?(r.mode==="act"?1500:700):r.mode==="act"?650:900);r.skip=false;
-  while(r.again&&!r.dead){r.again=false;await speak(s,sc,p);if(!r.dead)await hold(r,700)}}
+  while(r.again&&!r.dead){r.again=false;await speak(s,sc,p);if(!r.dead)await hold(r,700)}r.inn=false}
 $("tX").onclick=()=>{const k=run&&run.pick;stop();if(k)k(0)};
+$("tB").onclick=back;
+const setRate=v=>{S.rate=v;save();$("tS").textContent=rateName(v)};setRate(RATES.includes(S.rate)?S.rate:1);
+const nextRate=()=>setRate(RATES[(RATES.indexOf(S.rate)+1)%RATES.length]);
+$("tS").onclick=()=>{nextRate();if(run&&run.line&&!run.paused)$("tR").click()};
 $("tN").onclick=()=>{if(!run)return;audio();if(run.paused)$("tP").click();run.skip=true;stopVoice()};
 $("tR").onclick=()=>{if(!run||!run.line)return;audio();if(run.paused)$("tP").click();run.again=true;run.skip=true;stopVoice()};
 $("tP").onclick=()=>{if(!run)return;run.paused=!run.paused;$("tP").textContent=run.paused?"Resume":"Pause";if(run.paused){if(run.line&&cur)run.again=true;stopVoice()}else audio()};
@@ -320,23 +472,30 @@ function sheet(html){lastFocus=document.activeElement;$("card").innerHTML=html;$
 function closeSheet(){$("sheet").hidden=true;stopVoice();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
 $("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
 /* updates: a Home Screen icon has no reload button, so the game brings its own. VER is the ?v= on the script tags. */
-const VER=(document.querySelector('script[src*="?v="]').getAttribute("src").split("?v=")[1]);let fresh=false,checked=0;
+let fresh=false,checked=0;
 async function refresh(){const b=$("mr");b.disabled=true;b.textContent="Getting the latest…";
   try{const h=await(await fetch(location.href,{cache:"reload"})).text(),l=[...h.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);await Promise.all(l.map(u=>fetch(u,{cache:"reload"})));location.reload()}
   catch(e){b.disabled=false;b.textContent="No connection. Try again"}}
 async function check(){if(Date.now()-checked<60000)return;checked=Date.now();
-  try{const q=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});if(!q.ok)return;const m=(await q.text()).match(/\?v=([\w.-]+)"/);if(m&&m[1]!==VER){fresh=true;$("bM").textContent="Scenes ・ New!";$("bM").style.cssText="background:var(--red);color:#fff"}}catch(e){}}
+  try{const q=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});if(!q.ok)return;const m=(await q.text()).match(/\?v=([\w.-]+)"/);if(m&&m[1]!==VER){fresh=true;$("bM").textContent="New!";$("bM").style.cssText="background:var(--red);color:#fff"}}catch(e){}}
 check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
-function menu(){sheet(`<h2>Scenes</h2><p>Watch one first, then act your part.</p>`+SCENES.map((s,i)=>`<button class="sc" data-i="${i}">${s.icon} ${ruby(s.t)}<small>${s.en}</small><small>${s.level}, ${s.mins}${S.done[s.id]?", played "+S.done[s.id]+"×":""}</small></button>`).join("")+`<div class="row"><button id="mc">Back to the street</button><button id="mr"${fresh?` class="go"`:""}>${fresh?"Update now":"Reload the game"}</button></div><p class="tip">Version ${VER}</p>`);$("mr").onclick=refresh;
-  $("card").querySelectorAll(".sc").forEach(b=>b.onclick=()=>brief(SCENES[b.dataset.i]));$("mc").onclick=closeSheet}
-function brief(sc){sheet(`<h2>${ruby(sc.t)}</h2><p>${sc.intro}</p><p class="lab">Time to answer, when you act</p><div class="row" id="gp">${GAPS.map((g,i)=>`<button aria-pressed="${i===S.gap}">${g[0]}</button>`).join("")}</div><div class="row"><button id="bw">Watch</button><button id="ba" class="go">Act my part</button></div><p class="tip">${sc.tip}</p><button id="bb">Back</button>`);
-  [...$("gp").children].forEach((b,i)=>b.onclick=()=>{S.gap=i;save();[...$("gp").children].forEach((x,j)=>x.setAttribute("aria-pressed",i===j))});$("bw").onclick=()=>play(sc,"watch");$("ba").onclick=()=>play(sc,"act");$("bb").onclick=menu}
-function script(sc,log,mode){sheet(`<h2>${mode==="act"?"よくできました":"おつかれさま"}</h2><p>The full script. Tap ▶ to hear any line. Yours are in red.</p><div class="row"><button id="sa" class="go">${mode==="act"?"Act it again":"Now act my part"}</button><button id="sc2">Back to the street</button></div>`+log.map((s,i)=>`<div class="ln${s.who==="you"?" me":""}"><div><b lang="ja">${ruby(s.ja)}</b><span>${s.en}</span>${s.n?`<span class="n">${s.n}</span>`:""}</div><button data-i="${i}" aria-label="Play line">▶</button></div>`).join(""));
-  $("sa").onclick=()=>play(sc,"act");$("sc2").onclick=closeSheet;$("card").querySelectorAll(".ln button").forEach(b=>b.onclick=()=>{audio();speak(log[b.dataset.i],sc,false)})}
+const byPlace=k=>SCENES.filter(s=>s.place===k);
+const card=s=>`<button class="sc" data-id="${s.id}">${s.icon} ${ruby(s.t)}<small>${s.en}</small><small>${s.level}, ${s.mins}${S.done[s.id]?", played "+S.done[s.id]+"×":""}</small></button>`;
+const wire=()=>$("card").querySelectorAll(".sc").forEach(b=>b.onclick=()=>brief(SCENES.find(s=>s.id===b.dataset.id)));
+function menu(){sheet(`<h2>Scenes</h2><p>Watch one first, then act your part.</p>`+BLK.map((b,i)=>`<p class="lab">${b.t} (${b.en})</p>`+Object.keys(PLACES).filter(k=>blockAt(SPOTS[PLACES[k].door][0])===i).flatMap(byPlace).map(card).join("")).join("")+`<div class="row"><button id="mc">Back to the street</button><button id="mr"${fresh?` class="go"`:""}>${fresh?"Update now":"Reload the game"}</button></div><p class="tip">Version ${VER}</p>`);$("mr").onclick=refresh;wire();$("mc").onclick=closeSheet}
+/* the map: tap a place to go straight there */
+function travel(spot){closeSheet();$("fade").className="on";setTimeout(()=>{const q=SPOTS[spot];setBlock(blockAt(q[0]));you.put(q[0],q[1],0,-1);yaw=0;snap=true;$("fade").className=""},240)}
+function map(){const me=you.r.position,at=Object.keys(PLACES).filter(k=>blockAt(SPOTS[PLACES[k].door][0])===block).sort((a,b)=>Math.abs(SPOTS[PLACES[a].door][0]-me.x)-Math.abs(SPOTS[PLACES[b].door][0]-me.x))[0];
+  sheet(`<h2>みなと町 地図</h2><p>Tap a place to go straight there. You're near the one with the red outline.</p>`+BLK.map((b,i)=>`<div class="blk"><h3>${b.t} <small>${b.en}</small></h3><div class="pl">`+Object.entries(PLACES).filter(([k,p])=>blockAt(SPOTS[p.door][0])===i).map(([k,p])=>`<button data-p="${k}" style="--c:${p.c}"${k===at?` class="here"`:""}><b>${p.icon}</b>${p.name}<small>${p.en}, ${byPlace(k).length} ${byPlace(k).length===1?"scene":"scenes"}</small></button>`).join("")+`</div><div class="rd"><i></i></div></div>`).join("")+`<button id="mc">Close</button>`);
+  $("card").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>travel(PLACES[b.dataset.p].door));$("mc").onclick=closeSheet}
+$("bT").onclick=map;
+function brief(sc){sheet(`<h2>${ruby(sc.t)}</h2><p>${sc.intro}</p><p class="lab">Time to answer, when you act</p><div class="row" id="gp">${GAPS.map((g,i)=>`<button aria-pressed="${i===S.gap}">${g[0]}</button>`).join("")}</div><p class="lab">Voice speed</p><div class="row" id="vp">${RATES.map(v=>`<button aria-pressed="${v===S.rate}">${v===1?"Normal":v===.8?"Slower (0.8×)":"Slowest (0.6×)"}</button>`).join("")}</div><div class="row"><button id="bw">Watch</button><button id="ba" class="go">Act my part</button></div><p class="tip">${sc.tip}</p><button id="bb">Back</button>`);
+  [...$("gp").children].forEach((b,i)=>b.onclick=()=>{S.gap=i;save();[...$("gp").children].forEach((x,j)=>x.setAttribute("aria-pressed",i===j))});[...$("vp").children].forEach((b,i)=>b.onclick=()=>{setRate(RATES[i]);[...$("vp").children].forEach((x,j)=>x.setAttribute("aria-pressed",i===j))});$("bw").onclick=()=>play(sc,"watch");$("ba").onclick=()=>play(sc,"act");$("bb").onclick=menu}
+function script(sc,log,mode){sheet(`<h2>${mode==="act"?"よくできました":"おつかれさま"}</h2><p>The full script. Tap ▶ to hear any line. Yours are in red.</p><div class="row"><button id="sa" class="go">${mode==="act"?"Act it again":"Now act my part"}</button><button id="ss">${rateName(S.rate)}</button><button id="sc2">Back to the street</button></div>`+log.map((s,i)=>`<div class="ln${s.who==="you"?" me":""}"><div><b lang="ja">${ruby(s.ja)}</b><span>${s.en}</span>${s.n?`<span class="n">${s.n}</span>`:""}</div><button data-i="${i}" aria-label="Play line">▶</button></div>`).join(""));
+  $("sa").onclick=()=>play(sc,"act");$("ss").onclick=()=>{nextRate();$("ss").textContent=rateName(S.rate)};$("sc2").onclick=closeSheet;$("card").querySelectorAll(".ln button").forEach(b=>b.onclick=()=>{audio();speak(log[b.dataset.i],sc,false)})}
 $("bM").onclick=menu;
 const paint=()=>{document.body.classList.toggle("nofuri",!S.furi);$("bF").setAttribute("aria-pressed",S.furi);$("bE").setAttribute("aria-pressed",S.en);if(run&&run.line)$("en").hidden=!S.en};
 $("bF").onclick=()=>{S.furi=!S.furi;save();paint()};$("bE").onclick=()=>{S.en=!S.en;save();paint()};paint();
-$("hintB").onclick=()=>near&&brief(near);
 
 /* ============ CAMERA + INPUT ============ */
 const cam=new B.ArcRotateCamera("cam",-Math.PI/2,.95,17,V3(0,1,0),scene);cam.minZ=.5;cam.maxZ=110;cam.fov=.72;let yaw=0,snap=true;const keys={};
@@ -350,7 +509,10 @@ cv.addEventListener("pointerup",e=>{const d=dn;dn=null;if(!d||run)return;if(d.wa
 cv.addEventListener("pointercancel",()=>{if(dn&&dn.walk&&!run)you.path=[];dn=null});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet();if($("sheet").hidden)keys[e.key.toLowerCase()]=1});addEventListener("keyup",e=>delete keys[e.key.toLowerCase()]);addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
 const mark=B.CreateCylinder("mk",{diameter:.7,height:.03,tessellation:24},scene);mark.material=mat("#ffffff").clone("mk");mark.isPickable=false;mark.visibility=0;let markT=0;
-const pins=SCENES.map(s=>{const q=SPOTS[PLACES[s.place].door],n=new B.TransformNode("pin",scene);soft("#d63a2f",.5,.5,.5,0,.35,0,{p:n,n:2.6});const c=cyl("#d63a2f",.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6});n.position.set(q[0],2.6,q[1]);n.getChildMeshes().forEach(m=>m.isPickable=false);return{n,s,q}});
+/* one red pin per place that has scenes, one blue pin at each end that leads to the next block */
+const pins=[...Object.entries(PLACES).filter(([k])=>byPlace(k).length).map(([k,p])=>({s:{k,name:p.name},q:SPOTS[p.door],c:"#d63a2f"})),
+  {s:{name:"駅前ブロックへ",en:"Go to the station block",go:"toUmi"},q:SPOTS.toEki,c:"#2f6fb0"},{s:{name:"海辺ブロックへ",en:"Go to the seaside block",go:"toEki"},q:SPOTS.toUmi,c:"#2f6fb0"},{s:{name:"港ブロックへ",en:"Go to the harbor block",go:"backEki"},q:SPOTS.toMinato,c:"#2f6fb0"},{s:{name:"駅前ブロックへ",en:"Go to the station block",go:"toMinato"},q:SPOTS.backEki,c:"#2f6fb0"}].map(o=>{const{q,c}=o,n=new B.TransformNode("pin",scene);soft(c,.5,.5,.5,0,.35,0,{p:n,n:2.6});cyl(c,.02,.35,0,-.1,0,{p:n,top:.17});soft("#fff",.2,.2,.52,0,.35,0,{p:n,n:2.6});n.position.set(q[0],2.6,q[1]);n.getChildMeshes().forEach(m=>m.isPickable=false);return{...o,n,b:blockAt(q[0])}});
+setBlock(0);
 
 /* ============ EVERY FRAME ============ */
 const lerp=(a,b,k)=>a+(b-a)*k;let clock=0;
@@ -359,7 +521,7 @@ function tick(dt){clock+=dt;const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys
   if(dn&&!run&&dn.m<=9&&performance.now()-dn.t>280)dn.walk=true;
   if(dn&&dn.walk&&!run&&(dn.n=(dn.n||0)-dt)<=0){dn.n=.18;walkTo(dn.cx,dn.cy)}
   if(!walker.path.length&&walker.stroll){walker.stroll*=-1;walker.path=[[walker.stroll>0?18:-18,-7.05]]}
-  for(const p of people){const far=p!==you&&Math.abs(p.r.position.x-cam.target.x)>24+Math.abs(yaw)*18;if(far===p.r.isEnabled(false))p.r.setEnabled(!far);   /* people out of sight cost nothing */
+  for(const p of people){const far=p!==you&&(blockAt(p.r.position.x)!==block)||p!==you&&Math.abs(p.r.position.x-cam.target.x)>24+Math.abs(yaw)*18;if(far===p.r.isEnabled(false))p.r.setEnabled(!far);   /* people out of sight cost nothing */
     p.t+=dt;p.at+=dt;let mv=false;const q=p.path[0];if(q&&!(run&&run.paused&&p===you)){const dx=q[0]-p.r.position.x,dz=q[1]-p.r.position.z,d=Math.hypot(dx,dz),s=p.speed*dt;if(d<=s){p.r.position.x=q[0];p.r.position.z=q[1];p.path.shift()}else{p.r.position.x+=dx/d*s;p.r.position.z+=dz/d*s}if(d>.01)p.look(dx,dz);mv=true}
     let a=p.ry-p.r.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.r.rotation.y+=a*Math.min(1,dt*11);
     const w=mv?Math.sin(p.t*11*(p.speed/2.7)):0;p.legL.position.z=w*.17;p.legR.position.z=-w*.17;p.legL.position.y=.25+Math.max(0,w)*.08;p.legR.position.y=.25+Math.max(0,-w)*.08;p.up.position.y=.45+(mv?Math.abs(w)*.04:Math.sin(p.t*2)*.008);
@@ -369,16 +531,18 @@ function tick(dt){clock+=dt;const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys
     const t=p.at;if(p.act==="bow"){bend=t<.35?t/.35:t<1.1?1:Math.max(0,1-(t-1.1)/.45);bend*=.55;if(t>1.6)p.act=null}else if(p.act==="nod"){nod+=Math.sin(Math.min(t,1)*Math.PI*4)*.16;if(t>1)p.act=null}else if(p.act==="point"){lx=1.45;if(t>3)p.act=null}else if(p.act==="think"){tilt=.14;if(!p.hold&&!p.call)rx=.5}else if(p.act==="lean"){bend=.08;if(t>1.5)p.act=null}
     const k=Math.min(1,dt*12);p.aL.rotation.x=lerp(p.aL.rotation.x,lx,k);p.aR.rotation.x=lerp(p.aR.rotation.x,rx,k);p.aR.rotation.z=lerp(p.aR.rotation.z,rz,k);p.up.rotation.x=lerp(p.up.rotation.x,-bend,k);p.hd.rotation.x=lerp(p.hd.rotation.x,-nod,k);p.hd.rotation.z=lerp(p.hd.rotation.z,tilt,k);
     p.mouth.scaling.y=p.talk?1+Math.abs(Math.sin(p.t*13))*2.4:1;const bl=(p.t%3.7)<.12?.12:1;p.eyes[0].scaling.y=p.eyes[1].scaling.y=bl}
-  pins.forEach((p,i)=>{p.n.setEnabled(!run);p.n.position.y=2.6+Math.sin(clock*2.4+i)*.12;p.n.rotation.y=clock*1.2});
+  pins.forEach((p,i)=>{p.n.setEnabled(!run&&p.b===block);p.n.position.y=2.6+Math.sin(clock*2.4+i)*.12;p.n.rotation.y=clock*1.2});
   markT=Math.max(0,markT-dt*1.4);mark.visibility=markT*.8;mark.scaling.x=mark.scaling.z=1.4-markT*.5;
-  if(!run){let n=null;pins.forEach(p=>{if(Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<1.7)n=p.s});if(n!==near||tick.f){near=n;tick.f=0;$("hintB").hidden=!n;if(n){$("hintB").textContent=n.en;$("hintT").textContent=PLACES[n.place].name}else $("hintT").textContent="Tap to walk, or hold to keep walking. Drag to look around."}}
+  if(!run){let n=null;pins.forEach(p=>{if(p.b===block&&Math.hypot(you.r.position.x-p.q[0],you.r.position.z-p.q[1])<1.7)n=p.s});if(n!==near||tick.f){near=n;tick.f=0;const L=$("hintL");L.innerHTML="";const add=(t,f)=>{const b=document.createElement("button");b.className="go";b.textContent=t;b.onclick=f;L.append(b)};
+    if(n){$("hintT").textContent=n.name;if(n.go)add(n.en,()=>travel(n.go));else{const l=byPlace(n.k);if(l.length===1)add(l[0].en,()=>brief(l[0]));else add(`Choose a situation (${l.length})`,()=>{sheet(`<h2>${n.name}</h2><p>What's happening today?</p>`+l.map(card).join("")+`<button id="mc">Back to the street</button>`);wire();$("mc").onclick=closeSheet})}}
+    else $("hintT").textContent="Tap to walk, or hold to keep walking. Drag to look around."}}
   /* camera: wide on the street, close in a scene; aim low so the caption panel never covers anyone */
   const tall=innerHeight>innerWidth*1.1,yp=you.r.position;let tx=yp.x,tz=yp.z,ty=tall?1.5:1.3,rad=tall?23:18,be=1.03,lim=run||yp.z>.2?.7:TURN,al=Math.max(-lim,Math.min(lim,yaw));   /* indoors a wide turn would only show walls */
   if(run){const sh=PLACES[run.sc.place].shots||{},c=Object.keys(sh).find(n=>Math.hypot(yp.x-SPOTS[n][0],yp.z-SPOTS[n][1])<.6);if(run.sc.place==="home"){rad=tall?9.5:8;be=1.12;ty=tall?.1:.3;al+=.12}else if(c){const q=sh[c];tx=q[0];ty=tall?q[1]:q[2];tz=q[3];rad=tall?q[4]:q[5];be=q[6];al+=q[7]}else{rad=tall?13:11;ty=.2;be=.95}}
   const k=snap?1:Math.min(1,dt*3.2);snap=false;cam.target.x=lerp(cam.target.x,tx,k);cam.target.y=lerp(cam.target.y,ty,k);cam.target.z=lerp(cam.target.z,tz,k);cam.radius=lerp(cam.radius,rad,k);cam.beta=lerp(cam.beta,be,k);cam.alpha=lerp(cam.alpha,-Math.PI/2+al,k)}
 tick.f=1;scene.onBeforeRenderObservable.add(()=>tick(Math.min(.05,engine.getDeltaTime()/1000)));
 addEventListener("resize",()=>engine.resize());const frame=()=>scene.render();engine.runRenderLoop(frame);
-window.__machi={scene,engine,tick,you,route,get run(){return run},play,SPOTS,frame,stopLoop(){engine.stopRenderLoop()}};
+window.__machi={stretch,clip,back,travel,map,setBlock,voices,get block(){return block},scene,engine,tick,you,route,get run(){return run},play,SPOTS,frame,stopLoop(){engine.stopRenderLoop()}};
 })();
 </script>
 </body>
